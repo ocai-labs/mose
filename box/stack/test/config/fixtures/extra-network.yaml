@@ -1,0 +1,8 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+services:
+  agent-core:
+    networks: [unsafe-extra]
+networks:
+  unsafe-extra:
+    internal: true
+    enable_ipv6: false

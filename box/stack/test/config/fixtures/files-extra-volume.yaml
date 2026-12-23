@@ -1,0 +1,6 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+services:
+  files:
+    volumes:
+      - work:/work
+      - browser-home:/work/home

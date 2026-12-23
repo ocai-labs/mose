@@ -1,0 +1,5 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+services:
+  browser:
+    networks:
+      browser-net: {aliases: !override [wrong-browser-cdp]}

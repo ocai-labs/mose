@@ -1,0 +1,69 @@
+# The host running in the background: `pnpm host:docker` (apps/host/scripts/docker-up.mjs) fills in the paths below,
+# builds the image from this checkout and starts it. It comes back whenever Docker starts. This computer only, unless
+# LAN access is on (MOSE_LAN=on): then devices on the home network too, by this computer's LAN address.
+# `tailscale` has a profile, so a plain `up` never starts it: Settings → Devices → Remote access does. A raw
+# `docker compose down` (or stop, rm…) therefore needs `--profile '*'` to include it; `pnpm host:docker down` adds it.
+name: mose
+services:
+  host:
+    build:
+      context: ../../..
+      dockerfile: apps/host/docker/Dockerfile
+    image: mose-host:dev
+    restart: unless-stopped
+    init: true
+    # MOSE_HOST_PORT moves the page (e.g. while another app holds 8787); the container always listens on 8787.
+    # MOSE_HOST_BIND: 0.0.0.0 with LAN access (MOSE_LAN=on, docker-up.mjs), so phones on the home network reach it.
+    # 1455: the ChatGPT sign-in's callback (http://localhost:1455/auth/callback, the only address OpenAI allows it).
+    ports: ['${MOSE_HOST_BIND:-127.0.0.1}:${MOSE_HOST_PORT:-8787}:8787', '127.0.0.1:1455:1455']
+    environment:
+      # This checkout as the Docker daemon sees it (Docker Desktop: /run/desktop/mnt/host/<drive>/...), for any bind
+      # mount the box may need; the box's compose file has none.
+      MOSE_DAEMON_REPO: ${MOSE_DAEMON_REPO:?start it with pnpm host:docker}
+      # The host runs `docker compose` on this file for the tailscale service, and Compose reads the whole file, so
+      # every required variable here must be set in the container too.
+      MOSE_STATE_SOURCE: ${MOSE_STATE_SOURCE:?start it with pnpm host:docker}
+      AI_GATEWAY_API_KEY: ${AI_GATEWAY_API_KEY:-}
+      MOSE_MODEL: ${MOSE_MODEL:-}
+      # With LAN access: this computer's LAN Host names (host:port), the only ones besides localhost the host takes.
+      MOSE_LAN_HOSTS: ${MOSE_LAN_HOSTS:-}
+      # Lower only to try recurring tasks quickly (the default is 15 minutes).
+      MOSE_SCHEDULE_MIN_INTERVAL: ${MOSE_SCHEDULE_MIN_INTERVAL:-}
+      # For a bug report: each conversation's model calls and page events also go to <dir>/<conversation>.jsonl. A
+      # path in the container, e.g. /data/trace (in the state folder).
+      MOSE_TRACE_DIR: ${MOSE_TRACE_DIR:-}
+      TZ: ${HOST_TIME_ZONE:-UTC}
+      # The page's public HTTPS address from your own proxy, e.g. https://pi.example.ts.net from `tailscale funnel --bg
+      # 8787` on this computer. Empty: this computer (and LAN access) only, or Settings → Devices → Remote access. Set,
+      # it wins and Remote access is off. MOSE_TRUSTED_PROXIES overrides the proxy address the host believes
+      # X-Forwarded-Proto from (by default this container's gateway, where Docker's port mapping comes from).
+      MOSE_PUBLIC_URL: ${MOSE_PUBLIC_URL:-}
+      MOSE_TRUSTED_PROXIES: ${MOSE_TRUSTED_PROXIES:-}
+    volumes:
+      # Docker's socket: the host drives the box (Compose project mose-box) and the tailscale service below through it.
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Conversation, memory and the sign-in account.
+      - type: bind
+        source: ${MOSE_STATE_SOURCE:?start it with pnpm host:docker}
+        target: /data
+
+  # Settings → Devices → Remote access (apps/host/src/tailscale): Tailscale in userspace mode, as its own machine `mose`
+  # in the user's tailnet. The host starts it (`--profile tailscale up -d tailscale`), points Serve or Funnel at
+  # http://host:8787 on this project's network, and removes it when Remote access goes off; the volume keeps the
+  # sign-in until Sign out. tailscaled runs directly: the image's containerboot gives up after 60 s without a sign-in.
+  # No variables here, so the host and `pnpm host:docker` see the same service and neither recreates it.
+  tailscale:
+    profiles: [tailscale]
+    image: tailscale/tailscale:v1.104.7@sha256:72c1e19e0aedca96b8533bbb0b4368564410ff20b17e53b804eb6c1f04a31be4
+    hostname: mose
+    restart: unless-stopped
+    entrypoint: [tailscaled, --tun=userspace-networking, --statedir=/var/lib/tailscale]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 256m
+    pids_limit: 200
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+
+volumes:
+  tailscale-state:

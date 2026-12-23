@@ -1,0 +1,4 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+networks:
+  work-net:
+    internal: true

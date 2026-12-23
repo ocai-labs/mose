@@ -1,0 +1,5 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+# Even a localhost-only console port stays forbidden.
+services:
+  agent-core:
+    ports: ["127.0.0.1:8787:8787"]

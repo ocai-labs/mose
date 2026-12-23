@@ -1,0 +1,407 @@
+[
+  {
+    "about": "A reply, a blank line, then a URL alone: the URL becomes a link message",
+    "text": "The museum opens at 9.\n\nhttps://www.louvre.fr/en",
+    "final": true,
+    "expect": {
+      "text": "The museum opens at 9.",
+      "links": ["https://www.louvre.fr/en"]
+    }
+  },
+  {
+    "about": "A URL right under the sentence that introduces it (no blank line) is lifted too",
+    "text": "Tickets are here:\nhttps://www.louvre.fr/en/visit",
+    "final": true,
+    "expect": {
+      "text": "Tickets are here:",
+      "links": ["https://www.louvre.fr/en/visit"]
+    }
+  },
+  {
+    "about": "A reply that is only a URL: no bubble, only the link",
+    "text": "https://github.com/",
+    "final": true,
+    "expect": {
+      "text": "",
+      "links": ["https://github.com/"]
+    }
+  },
+  {
+    "about": "A URL inside a sentence stays in the sentence",
+    "text": "You can book on https://www.louvre.fr/en before Friday.",
+    "final": true,
+    "expect": {
+      "text": "You can book on https://www.louvre.fr/en before Friday.",
+      "links": []
+    }
+  },
+  {
+    "about": "A Markdown link alone on its line stays a link in the text",
+    "text": "[Docs](https://a.com)",
+    "final": true,
+    "expect": {
+      "text": "[Docs](https://a.com)",
+      "links": []
+    }
+  },
+  {
+    "about": "A URL in angle brackets alone is lifted without its brackets",
+    "text": "See:\n\n<https://a.com>",
+    "final": true,
+    "expect": {
+      "text": "See:",
+      "links": ["https://a.com"]
+    }
+  },
+  {
+    "about": "A full stop after the URL is not part of it",
+    "text": "Here it is:\nhttps://a.com/page.",
+    "final": true,
+    "expect": {
+      "text": "Here it is:",
+      "links": ["https://a.com/page"]
+    }
+  },
+  {
+    "about": "A full-width closing parenthesis after the URL is not part of it",
+    "text": "官网：\nhttps://a.com/zh）",
+    "final": true,
+    "expect": {
+      "text": "官网：",
+      "links": ["https://a.com/zh"]
+    }
+  },
+  {
+    "about": "A CJK full stop after the URL is not part of it",
+    "text": "官网在这里\nhttps://a.com/zh。",
+    "final": true,
+    "expect": {
+      "text": "官网在这里",
+      "links": ["https://a.com/zh"]
+    }
+  },
+  {
+    "about": "A full-width comma after the URL is not part of it",
+    "text": "链接：\nhttps://a.com/zh，",
+    "final": true,
+    "expect": {
+      "text": "链接：",
+      "links": ["https://a.com/zh"]
+    }
+  },
+  {
+    "about": "Balanced parentheses stay in the URL (Wikipedia)",
+    "text": "https://en.wikipedia.org/wiki/Python_(programming_language)",
+    "final": true,
+    "expect": {
+      "text": "",
+      "links": ["https://en.wikipedia.org/wiki/Python_(programming_language)"]
+    }
+  },
+  {
+    "about": "An unbalanced closing parenthesis is dropped",
+    "text": "(see\nhttps://en.wikipedia.org/wiki/Paris)",
+    "final": true,
+    "expect": {
+      "text": "(see",
+      "links": ["https://en.wikipedia.org/wiki/Paris"]
+    }
+  },
+  {
+    "about": "Two URL lines: two links, in order",
+    "text": "Two options.\n\nhttps://a.com\nhttps://b.com",
+    "final": true,
+    "expect": {
+      "text": "Two options.",
+      "links": ["https://a.com", "https://b.com"]
+    }
+  },
+  {
+    "about": "The same URL twice: one link, both lines leave the text",
+    "text": "Here.\n\nhttps://a.com\n\nhttps://a.com",
+    "final": true,
+    "expect": {
+      "text": "Here.",
+      "links": ["https://a.com"]
+    }
+  },
+  {
+    "about": "Five URL lines: four links, the fifth line stays in the text",
+    "text": "Pick one.\n\nhttps://a.com\nhttps://b.com\nhttps://c.com\nhttps://d.com\nhttps://e.com",
+    "final": true,
+    "expect": {
+      "text": "Pick one.\n\nhttps://e.com",
+      "links": ["https://a.com", "https://b.com", "https://c.com", "https://d.com"]
+    }
+  },
+  {
+    "about": "A URL in a fenced code block stays",
+    "text": "Run:\n\n```\nhttps://a.com\n```",
+    "final": true,
+    "expect": {
+      "text": "Run:\n\n```\nhttps://a.com\n```",
+      "links": []
+    }
+  },
+  {
+    "about": "A URL in a tilde fence stays",
+    "text": "~~~\nhttps://a.com\n~~~\n\nhttps://b.com",
+    "final": true,
+    "expect": {
+      "text": "~~~\nhttps://a.com\n~~~",
+      "links": ["https://b.com"]
+    }
+  },
+  {
+    "about": "A URL in inline code stays",
+    "text": "Use `https://a.com` as the base.\n\n`https://a.com`",
+    "final": true,
+    "expect": {
+      "text": "Use `https://a.com` as the base.\n\n`https://a.com`",
+      "links": []
+    }
+  },
+  {
+    "about": "A list item that is only a URL is lifted",
+    "text": "Sources:\n- https://a.com\n- https://b.com",
+    "final": true,
+    "expect": {
+      "text": "Sources:",
+      "links": ["https://a.com", "https://b.com"]
+    }
+  },
+  {
+    "about": "A numbered list item that is only a URL is lifted",
+    "text": "Steps:\n1. https://a.com\n2) https://b.com",
+    "final": true,
+    "expect": {
+      "text": "Steps:",
+      "links": ["https://a.com", "https://b.com"]
+    }
+  },
+  {
+    "about": "A list item with a label before the URL stays",
+    "text": "Sources:\n- Foo: https://a.com",
+    "final": true,
+    "expect": {
+      "text": "Sources:\n- Foo: https://a.com",
+      "links": []
+    }
+  },
+  {
+    "about": "A URL in a blockquote stays",
+    "text": "> https://a.com",
+    "final": true,
+    "expect": {
+      "text": "> https://a.com",
+      "links": []
+    }
+  },
+  {
+    "about": "A URL in a table row stays",
+    "text": "| Site |\n| --- |\n| https://a.com |",
+    "final": true,
+    "expect": {
+      "text": "| Site |\n| --- |\n| https://a.com |",
+      "links": []
+    }
+  },
+  {
+    "about": "A URL in a heading stays",
+    "text": "# https://a.com",
+    "final": true,
+    "expect": {
+      "text": "# https://a.com",
+      "links": []
+    }
+  },
+  {
+    "about": "A picture URL stays (the renderer shows media)",
+    "text": "Look:\n\nhttps://a.com/cat.png",
+    "final": true,
+    "expect": {
+      "text": "Look:\n\nhttps://a.com/cat.png",
+      "links": []
+    }
+  },
+  {
+    "about": "A video URL stays, query string and all",
+    "text": "https://a.com/clip.mp4?t=3",
+    "final": true,
+    "expect": {
+      "text": "https://a.com/clip.mp4?t=3",
+      "links": []
+    }
+  },
+  {
+    "about": "http:// is lifted like https://",
+    "text": "Old site:\n\nhttp://a.com/",
+    "final": true,
+    "expect": {
+      "text": "Old site:",
+      "links": ["http://a.com/"]
+    }
+  },
+  {
+    "about": "www. without a scheme stays",
+    "text": "www.a.com",
+    "final": true,
+    "expect": {
+      "text": "www.a.com",
+      "links": []
+    }
+  },
+  {
+    "about": "A workspace path stays",
+    "text": "/work/report.pdf",
+    "final": true,
+    "expect": {
+      "text": "/work/report.pdf",
+      "links": []
+    }
+  },
+  {
+    "about": "A citation anchor stays",
+    "text": "#citation-1",
+    "final": true,
+    "expect": {
+      "text": "#citation-1",
+      "links": []
+    }
+  },
+  {
+    "about": "CRLF line ends and trailing spaces are tolerated",
+    "text": "Here:\r\n\r\nhttps://a.com  \r\n",
+    "final": true,
+    "expect": {
+      "text": "Here:",
+      "links": ["https://a.com"]
+    }
+  },
+  {
+    "about": "Lines after the link stay in place; the gap left behind collapses",
+    "text": "First.\n\nhttps://a.com\n\nLast.",
+    "final": true,
+    "expect": {
+      "text": "First.\n\nLast.",
+      "links": ["https://a.com"]
+    }
+  },
+  {
+    "about": "A URL with only a scheme is not a link",
+    "text": "https://",
+    "final": true,
+    "expect": {
+      "text": "https://",
+      "links": []
+    }
+  },
+  {
+    "about": "Streaming: a URL still arriving on the last line is hidden, and gives no link yet",
+    "text": "Here:\nhttps://a.co",
+    "final": false,
+    "expect": {
+      "text": "Here:",
+      "links": []
+    }
+  },
+  {
+    "about": "Streaming: a last line that could still become a URL is hidden",
+    "text": "Here:\nh",
+    "final": false,
+    "expect": {
+      "text": "Here:",
+      "links": []
+    }
+  },
+  {
+    "about": "Streaming: a last line that cannot become a URL shows",
+    "text": "Here:\nhello",
+    "final": false,
+    "expect": {
+      "text": "Here:\nhello",
+      "links": []
+    }
+  },
+  {
+    "about": "Streaming: a URL line whose newline arrived is lifted, and the text after it shows",
+    "text": "Here:\nhttps://a.com\nMore",
+    "final": false,
+    "expect": {
+      "text": "Here:\nMore",
+      "links": ["https://a.com"]
+    }
+  },
+  {
+    "about": "Streaming: an only-URL reply whose newline arrived is lifted at once",
+    "text": "https://a.com\n",
+    "final": false,
+    "expect": {
+      "text": "",
+      "links": ["https://a.com"]
+    }
+  },
+  {
+    "about": "Streaming: a reply that so far is only part of a URL shows nothing",
+    "text": "https:/",
+    "final": false,
+    "expect": {
+      "text": "",
+      "links": []
+    }
+  },
+  {
+    "about": "Streaming: a list marker that may start a URL item is hidden",
+    "text": "Sources:\n- ht",
+    "final": false,
+    "expect": {
+      "text": "Sources:",
+      "links": []
+    }
+  },
+  {
+    "about": "Streaming: a URL followed by a space and words on the last line shows",
+    "text": "See https://a.com now",
+    "final": false,
+    "expect": {
+      "text": "See https://a.com now",
+      "links": []
+    }
+  },
+  {
+    "about": "Streaming: a reply with no link shows as it is",
+    "text": "Thinking about it",
+    "final": false,
+    "expect": {
+      "text": "Thinking about it",
+      "links": []
+    }
+  },
+  {
+    "about": "Streaming: the last line inside an open code fence is never hidden",
+    "text": "```\nhttps://a.co",
+    "final": false,
+    "expect": {
+      "text": "```\nhttps://a.co",
+      "links": []
+    }
+  },
+  {
+    "about": "Final: the same last line is lifted once the reply is done",
+    "text": "Here:\nhttps://a.co",
+    "final": true,
+    "expect": {
+      "text": "Here:",
+      "links": ["https://a.co"]
+    }
+  },
+  {
+    "about": "A reply without links is returned exactly as given, blank lines and all",
+    "text": "One.\n\n\n\nTwo.\n",
+    "final": true,
+    "expect": {
+      "text": "One.\n\n\n\nTwo.\n",
+      "links": []
+    }
+  }
+]

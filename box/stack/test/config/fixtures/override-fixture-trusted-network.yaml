@@ -1,0 +1,4 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+services:
+  fixture-fake-internet:
+    networks: [browser-net]

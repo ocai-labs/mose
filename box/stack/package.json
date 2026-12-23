@@ -1,0 +1,30 @@
+{
+  "name": "@mose/stack",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./root": "./root.mjs",
+    "./files": "./docker/files.mjs",
+    "./runtime-build": "./scripts/runtime-build.mjs",
+    "./lan-block": "./scripts/lan-block.mjs",
+    "./config-check": "./src/config-check.ts"
+  },
+  "scripts": {
+    "build:runtime": "node scripts/build-runtime.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --dir test/unit && vitest run --dir test/config --no-file-parallelism",
+    "test:unit": "vitest run --dir test/unit",
+    "test:config": "vitest run --dir test/config --no-file-parallelism",
+    "test:smoke": "vitest run --dir test/smoke",
+    "test:browser": "vitest run --dir test/browser --no-file-parallelism",
+    "test:isolation": "vitest run --dir test/isolation --no-file-parallelism --reporter=verbose",
+    "test:files": "vitest run --dir test/files --no-file-parallelism --reporter=verbose",
+    "test:docker": "vitest run --config vitest.docker.config.ts --reporter=verbose"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "typescript": "7.0.2",
+    "vitest": "5.0.5"
+  }
+}

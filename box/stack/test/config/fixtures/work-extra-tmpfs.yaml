@@ -1,0 +1,4 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+services:
+  work:
+    tmpfs: !override ["/tmp:rw,exec,nosuid,nodev,size=1g,mode=1777", "/home:rw"]

@@ -1,0 +1,157 @@
+[
+  {
+    "about": "A pasted URL alone gets the card",
+    "text": "https://shop.example.com/products/filter-for-model-40",
+    "expect": "https://shop.example.com/products/filter-for-model-40"
+  },
+  {
+    "about": "A URL before the user's words",
+    "text": "https://shop.example.com/products/filter-for-model-40 找 alternative",
+    "expect": "https://shop.example.com/products/filter-for-model-40"
+  },
+  {
+    "about": "A URL inside a sentence",
+    "text": "Can you book on https://www.louvre.fr/en before Friday?",
+    "expect": "https://www.louvre.fr/en"
+  },
+  {
+    "about": "No URL: no card",
+    "text": "Book a table for two at 7",
+    "expect": null
+  },
+  {
+    "about": "Empty text: no card",
+    "text": "",
+    "expect": null
+  },
+  {
+    "about": "Only the first of two URLs gets the card",
+    "text": "Compare https://a.com/one and https://b.com/two",
+    "expect": "https://a.com/one"
+  },
+  {
+    "about": "http works as well as https",
+    "text": "http://example.com/page",
+    "expect": "http://example.com/page"
+  },
+  {
+    "about": "The scheme in capitals is a URL, returned as written",
+    "text": "HTTPS://Example.com/Path",
+    "expect": "HTTPS://Example.com/Path"
+  },
+  {
+    "about": "A trailing slash is kept",
+    "text": "https://github.com/",
+    "expect": "https://github.com/"
+  },
+  {
+    "about": "A full stop after the URL is not part of it",
+    "text": "Look at https://a.com/page.",
+    "expect": "https://a.com/page"
+  },
+  {
+    "about": "A question mark and comma after the URL are not part of it",
+    "text": "Is https://a.com/page, or https://b.com?",
+    "expect": "https://a.com/page"
+  },
+  {
+    "about": "A query string is part of the URL",
+    "text": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s",
+    "expect": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s"
+  },
+  {
+    "about": "A fragment is part of the URL",
+    "text": "https://en.wikipedia.org/wiki/Paris#History",
+    "expect": "https://en.wikipedia.org/wiki/Paris#History"
+  },
+  {
+    "about": "A URL in parentheses loses the closing one",
+    "text": "The filter (https://a.com/filter) fits",
+    "expect": "https://a.com/filter"
+  },
+  {
+    "about": "Balanced parentheses inside the URL stay",
+    "text": "https://en.wikipedia.org/wiki/Mercury_(planet)",
+    "expect": "https://en.wikipedia.org/wiki/Mercury_(planet)"
+  },
+  {
+    "about": "A URL in angle brackets loses them",
+    "text": "See <https://a.com/page>",
+    "expect": "https://a.com/page"
+  },
+  {
+    "about": "A Markdown link gives its URL",
+    "text": "[the docs](https://a.com/docs)",
+    "expect": "https://a.com/docs"
+  },
+  {
+    "about": "A URL in quotes loses them",
+    "text": "Open \"https://a.com/page\" please",
+    "expect": "https://a.com/page"
+  },
+  {
+    "about": "A URL glued to Chinese text after it ends at the CJK comma",
+    "text": "看看https://a.com/page，谢谢",
+    "expect": "https://a.com/page"
+  },
+  {
+    "about": "A URL ends at a CJK full stop",
+    "text": "链接是https://a.com/page。",
+    "expect": "https://a.com/page"
+  },
+  {
+    "about": "A URL in CJK parentheses loses them",
+    "text": "这个（https://a.com/page）不错",
+    "expect": "https://a.com/page"
+  },
+  {
+    "about": "Chinese letters in the path stay part of the URL",
+    "text": "https://zh.wikipedia.org/wiki/巴黎 是哪里",
+    "expect": "https://zh.wikipedia.org/wiki/巴黎"
+  },
+  {
+    "about": "A URL on the second line",
+    "text": "Here:\nhttps://a.com/page\nthanks",
+    "expect": "https://a.com/page"
+  },
+  {
+    "about": "A scheme with no host is not a URL",
+    "text": "https:// is how it starts",
+    "expect": null
+  },
+  {
+    "about": "A scheme with no host is skipped for the next URL",
+    "text": "https:// then https://a.com",
+    "expect": "https://a.com"
+  },
+  {
+    "about": "A host without a scheme gets no card",
+    "text": "www.louvre.fr/en",
+    "expect": null
+  },
+  {
+    "about": "A URL glued to a word before it is not one",
+    "text": "xhttps://a.com",
+    "expect": null
+  },
+  {
+    "about": "Other schemes get no card",
+    "text": "ftp://a.com/file and mailto:me@a.com",
+    "expect": null
+  },
+  {
+    "about": "A picture's URL gets a card too",
+    "text": "https://a.com/photo.jpg",
+    "expect": "https://a.com/photo.jpg"
+  },
+  {
+    "about": "A URL with a port",
+    "text": "http://localhost:3000/app",
+    "expect": "http://localhost:3000/app"
+  },
+  {
+    "about": "A URL still being typed gets the card for what is there",
+    "text": "https://a.co",
+    "expect": "https://a.co"
+  }
+]

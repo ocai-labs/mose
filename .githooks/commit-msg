@@ -1,0 +1,3 @@
+#!/bin/sh
+# Conventional Commits check; installed by `pnpm install` (scripts/install-hooks.mjs).
+exec node "$(git rev-parse --show-toplevel)/scripts/commit-msg.mjs" "$1"

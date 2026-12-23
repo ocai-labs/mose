@@ -1,0 +1,6 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+services:
+  agent-core:
+    networks:
+      browser-net:
+        aliases: [vault]

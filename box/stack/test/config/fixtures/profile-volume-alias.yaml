@@ -1,0 +1,4 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+volumes:
+  browser-home:
+    name: shared-browser-home

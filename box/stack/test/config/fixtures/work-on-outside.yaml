@@ -1,0 +1,5 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+services:
+  work:
+    networks:
+      outside: {}

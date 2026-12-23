@@ -1,0 +1,43 @@
+// Request cards and the Activity details.
+export const requests: Record<string, string> = {
+  // The choice card.
+  'Image unavailable': '图片无法显示',
+  'Zoom in: {name}': '放大：{name}',
+  'View the option image; close it to keep choosing.': '查看选项图片；关闭后可继续选择。',
+  'Reply not sent': '回答没有发出',
+  'Question {current} of {total}': '第 {current} 题，共 {total} 题',
+  'Please choose': '请选择',
+  'Question progress': '答题进度',
+  'You can choose more than one': '可以多选',
+  Other: '其他',
+  '{question}: other answer': '{question}：其他回答',
+  'Write your thoughts': '写下你的想法',
+  'The agent reads what you write here. Never enter a password or code.':
+    '助手会读到这里写的内容，请勿填写密码或验证码。',
+  Previous: '上一题',
+  Next: '下一题',
+  'Submitting…': '正在提交…',
+  'Confirm choice': '确认选择',
+  'Choice submitted': '已提交选择',
+  'This choice has closed; you can still answer in the conversation.': '这个选择已关闭；你仍可以在对话里回答。',
+  // The sign-in card.
+  'Secure Store': '安全存储',
+  'Stored encrypted. The agent never sees the password.': '加密保存，助手看不到密码。',
+  'Not now': '暂不',
+  "I'll sign in myself": '我自己登录',
+  'Update the password for {site}': '更新 {site} 的密码',
+  'Sign in to {site}': '登录 {site}',
+  'Login details saved': '登录信息已保存',
+  "You're signing in yourself": '你正在自己登录',
+  'Signing in on the desktop': '在桌面上登录',
+  'Not saved': '没有保存',
+  'Request ended': '请求已结束',
+  'Enter login details': '填写登录信息',
+  // The Activity details.
+  'Technical details': '技术细节',
+  Overview: '概要',
+  'In progress…': '进行中…',
+  'No reply.': '没有回复。',
+  'Task timeline': '任务时间线',
+  Start: '开始',
+};

@@ -1,0 +1,7 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+volumes:
+  browser-home:
+    driver_opts:
+      type: none
+      o: bind
+      device: /

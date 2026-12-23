@@ -1,0 +1,27 @@
+{
+  "name": "@mose/host",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --dir test/unit"
+  },
+  "dependencies": {
+    "@ai-sdk/mcp": "2.0.110",
+    "@ai-sdk/openai-compatible": "3.0.100",
+    "@mose/chatgpt": "workspace:*",
+    "@mose/protocol": "workspace:*",
+    "@mose/stack": "workspace:*",
+    "ai": "7.1.1",
+    "sharp": "0.35.6",
+    "tldts": "7.4.28",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "typescript": "7.0.2",
+    "vitest": "5.0.5"
+  }
+}

@@ -1,0 +1,5 @@
+# Sourced by Debian's /usr/bin/chromium, so every launch joins the same profile.
+# Chrome 136+ ignores remote debugging on the default profile directory, hence chromium-box (X2 finding 6).
+# CDP listens on loopback only; browser.mjs relays it to agent-core on browser-net.
+# No window manager: the window is placed at the origin with the Xvnc screen's size (browser.mjs passes it).
+export CHROMIUM_FLAGS="$CHROMIUM_FLAGS --user-data-dir=$HOME/.config/chromium-box --remote-debugging-address=127.0.0.1 --remote-debugging-port=9223 --no-first-run --disable-default-apps --disable-sync --disable-dev-shm-usage --disable-gpu --password-store=basic"

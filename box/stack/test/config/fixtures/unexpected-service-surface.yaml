@@ -1,0 +1,4 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+services:
+  agent-core:
+    volumes_from: [browser]

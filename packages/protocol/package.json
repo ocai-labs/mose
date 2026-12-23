@@ -1,0 +1,25 @@
+{
+  "name": "@mose/protocol",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./reply-links": "./src/reply-links.ts",
+    "./reply-breaks": "./src/reply-breaks.ts",
+    "./reply-marks": "./src/reply-marks.ts",
+    "./user-links": "./src/user-links.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "typescript": "7.0.2",
+    "vitest": "5.0.5"
+  }
+}

@@ -1,0 +1,572 @@
+[
+  {
+    "file": "privileged.yaml",
+    "rule": "PRIVILEGED",
+    "service": "agent-core"
+  },
+  {
+    "file": "ports.yaml",
+    "rule": "PORTS",
+    "service": "agent-core"
+  },
+  {
+    "file": "docker-socket.yaml",
+    "rule": "RUNTIME_SOCKET",
+    "service": "agent-core"
+  },
+  {
+    "file": "containerd-socket.yaml",
+    "rule": "RUNTIME_SOCKET",
+    "service": "agent-core"
+  },
+  {
+    "file": "runtime-api-socket.yaml",
+    "rule": "RUNTIME_SOCKET",
+    "service": "agent-core"
+  },
+  {
+    "file": "host-network.yaml",
+    "rule": "NETWORK_MODE",
+    "service": "agent-core"
+  },
+  {
+    "file": "host-pid.yaml",
+    "rule": "PID_NAMESPACE",
+    "service": "agent-core"
+  },
+  {
+    "file": "host-ipc.yaml",
+    "rule": "IPC_NAMESPACE",
+    "service": "agent-core"
+  },
+  {
+    "file": "cap-add.yaml",
+    "rule": "CAP_ADD",
+    "service": "agent-core"
+  },
+  {
+    "file": "missing-cap-drop.yaml",
+    "rule": "CAP_DROP",
+    "service": "agent-core"
+  },
+  {
+    "file": "missing-no-new-privileges.yaml",
+    "rule": "NO_NEW_PRIVILEGES",
+    "service": "agent-core"
+  },
+  {
+    "file": "writable-root.yaml",
+    "rule": "READ_ONLY",
+    "service": "agent-core"
+  },
+  {
+    "file": "missing-tmpfs.yaml",
+    "rule": "TMPFS",
+    "service": "agent-core"
+  },
+  {
+    "file": "extra-tmpfs.yaml",
+    "rule": "TMPFS",
+    "service": "agent-core"
+  },
+  {
+    "file": "missing-pids.yaml",
+    "rule": "PIDS_LIMIT",
+    "service": "agent-core"
+  },
+  {
+    "file": "unlimited-pids.yaml",
+    "rule": "PIDS_LIMIT",
+    "service": "agent-core"
+  },
+  {
+    "file": "missing-memory.yaml",
+    "rule": "MEMORY_LIMIT",
+    "service": "agent-core"
+  },
+  {
+    "file": "unlimited-memory.yaml",
+    "rule": "MEMORY_LIMIT",
+    "service": "agent-core"
+  },
+  {
+    "file": "missing-cpu.yaml",
+    "rule": "CPU_LIMIT",
+    "service": "agent-core"
+  },
+  {
+    "file": "unlimited-cpu.yaml",
+    "rule": "CPU_LIMIT",
+    "service": "agent-core"
+  },
+  {
+    "file": "root-user.yaml",
+    "rule": "NON_ROOT",
+    "service": "agent-core"
+  },
+  {
+    "file": "named-root.yaml",
+    "rule": "NON_ROOT",
+    "service": "agent-core"
+  },
+  {
+    "file": "zero-padded-root.yaml",
+    "rule": "NON_ROOT",
+    "service": "agent-core"
+  },
+  {
+    "file": "missing-user.yaml",
+    "rule": "NON_ROOT",
+    "service": "agent-core"
+  },
+  {
+    "file": "secret-env.yaml",
+    "rule": "CREDENTIAL_ENV",
+    "service": "agent-core"
+  },
+  {
+    "file": "innocent-name-secret-env.yaml",
+    "rule": "CREDENTIAL_ENV",
+    "service": "agent-core"
+  },
+  {
+    "file": "secret-command.yaml",
+    "rule": "CREDENTIAL_COMMAND",
+    "service": "agent-core"
+  },
+  {
+    "file": "secret-entrypoint.yaml",
+    "rule": "CREDENTIAL_COMMAND",
+    "service": "agent-core"
+  },
+  {
+    "file": "secret-build-arg.yaml",
+    "rule": "CREDENTIAL_BUILD_ARG",
+    "service": "agent-core"
+  },
+  {
+    "file": "secret-label.yaml",
+    "rule": "CREDENTIAL_LABEL",
+    "service": "agent-core"
+  },
+  {
+    "file": "fixed-container-name.yaml",
+    "rule": "CONTAINER_NAME",
+    "service": "agent-core"
+  },
+  {
+    "file": "unconfined-seccomp.yaml",
+    "rule": "UNCONFINED",
+    "service": "agent-core"
+  },
+  {
+    "file": "unconfined-apparmor.yaml",
+    "rule": "UNCONFINED",
+    "service": "agent-core"
+  },
+  {
+    "file": "security-option.yaml",
+    "rule": "SECURITY_OPTIONS",
+    "service": "agent-core"
+  },
+  {
+    "file": "profile-shared-with-core.yaml",
+    "rule": "VOLUME_OWNERSHIP",
+    "service": "agent-core"
+  },
+  {
+    "file": "host-bind.yaml",
+    "rule": "HOST_BIND",
+    "service": "agent-core"
+  },
+  {
+    "file": "devices.yaml",
+    "rule": "DEVICES",
+    "service": "agent-core"
+  },
+  {
+    "file": "outside-on-core.yaml",
+    "rule": "NETWORK_MEMBERSHIP",
+    "service": "agent-core"
+  },
+  {
+    "file": "network-alias.yaml",
+    "rule": "NETWORK_MEMBERSHIP",
+    "service": "agent-core"
+  },
+  {
+    "file": "unpinned-image.yaml",
+    "rule": "IMAGE_DIGEST",
+    "service": "agent-core"
+  },
+  {
+    "file": "alternate-dockerfile.yaml",
+    "rule": "BUILD_SOURCE",
+    "service": "agent-core"
+  },
+  {
+    "file": "disabled-healthcheck.yaml",
+    "rule": "HEALTHCHECK",
+    "service": "agent-core"
+  },
+  {
+    "file": "unexpected-service-surface.yaml",
+    "rule": "UNSUPPORTED_SERVICE",
+    "service": "agent-core"
+  },
+  {
+    "file": "ipv6.yaml",
+    "rule": "IPV6_DISABLED",
+    "service": "network:browser-net"
+  },
+  {
+    "file": "missing-ipv6-disable.yaml",
+    "rule": "IPV6_DISABLED",
+    "service": "network:browser-net"
+  },
+  {
+    "file": "non-internal-network.yaml",
+    "rule": "NETWORK_INTERNAL",
+    "service": "network:browser-net"
+  },
+  {
+    "file": "extra-network.yaml",
+    "rule": "NETWORK_SET",
+    "service": "$networks"
+  },
+  {
+    "file": "fixed-network-name.yaml",
+    "rule": "NETWORK_ISOLATION",
+    "service": "network:outside"
+  },
+  {
+    "file": "host-volume-driver.yaml",
+    "rule": "VOLUME_ISOLATION",
+    "service": "volume:browser-home"
+  },
+  {
+    "file": "profile-volume-alias.yaml",
+    "rule": "VOLUME_ISOLATION",
+    "service": "volume:browser-home"
+  },
+  {
+    "file": "extra-volume.yaml",
+    "rule": "VOLUME_SET",
+    "service": "$volumes"
+  },
+  {
+    "file": "secret-env-source.yaml",
+    "rule": "SECRET_DEFINITION",
+    "service": "secret:synthetic-credential"
+  },
+  {
+    "file": "secret-outside-directory.yaml",
+    "rule": "SECRET_DEFINITION",
+    "service": "secret:synthetic-credential"
+  },
+  {
+    "file": "extra-product-service.yaml",
+    "rule": "SERVICE_SET",
+    "service": "$project"
+  },
+  {
+    "file": "unexpected-project-surface.yaml",
+    "rule": "UNSUPPORTED_CONFIG",
+    "service": "$project"
+  },
+  {
+    "file": "override-weakens-product.yaml",
+    "rule": "OVERRIDE_PRODUCT_SERVICE",
+    "service": "agent-core",
+    "override": true
+  },
+  {
+    "file": "override-product-command.yaml",
+    "rule": "OVERRIDE_PRODUCT_SERVICE",
+    "service": "agent-core",
+    "override": true
+  },
+  {
+    "file": "override-network.yaml",
+    "rule": "OVERRIDE_RESOURCE",
+    "service": "$project",
+    "override": true
+  },
+  {
+    "file": "override-volume.yaml",
+    "rule": "OVERRIDE_RESOURCE",
+    "service": "$project",
+    "override": true
+  },
+  {
+    "file": "override-fixture-name.yaml",
+    "rule": "FIXTURE_NAME",
+    "service": "fake-internet",
+    "override": true
+  },
+  {
+    "file": "override-fixture-profile.yaml",
+    "rule": "VOLUME_OWNERSHIP",
+    "service": "fixture-fake-internet",
+    "override": true
+  },
+  {
+    "file": "override-fixture-secret.yaml",
+    "rule": "SECRET_OWNERSHIP",
+    "service": "fixture-fake-internet",
+    "override": true
+  },
+  {
+    "file": "override-fixture-trusted-network.yaml",
+    "rule": "NETWORK_MEMBERSHIP",
+    "service": "fixture-fake-internet",
+    "override": true
+  },
+  {
+    "file": "override-fixture-privileged.yaml",
+    "rule": "PRIVILEGED",
+    "service": "fixture-fake-internet",
+    "override": true
+  },
+  {
+    "file": "interpolated-privileged.yaml",
+    "rule": "COMPOSE_INTERPOLATION",
+    "service": "$source"
+  },
+  {
+    "file": "optional-env-file.yaml",
+    "rule": "ENV_FILE",
+    "service": "$source"
+  },
+  {
+    "file": "escaped-env-file-key.yaml",
+    "rule": "ENV_FILE",
+    "service": "$source"
+  },
+  {
+    "file": "excessive-cpu.yaml",
+    "rule": "CPU_LIMIT",
+    "service": "agent-core"
+  },
+  {
+    "file": "excessive-memory.yaml",
+    "rule": "MEMORY_LIMIT",
+    "service": "agent-core"
+  },
+  {
+    "file": "excessive-pids.yaml",
+    "rule": "PIDS_LIMIT",
+    "service": "agent-core"
+  },
+  {
+    "file": "unconfined-seccomp-equals.yaml",
+    "rule": "UNCONFINED",
+    "service": "agent-core"
+  },
+  {
+    "file": "bare-no-new-privileges.yaml",
+    "rule": "NO_NEW_PRIVILEGES",
+    "service": "agent-core"
+  },
+  {
+    "file": "long-bind.yaml",
+    "rule": "HOST_BIND",
+    "service": "agent-core"
+  },
+  {
+    "file": "npipe-docker-engine.yaml",
+    "rule": "RUNTIME_SOCKET",
+    "service": "agent-core"
+  },
+  {
+    "file": "service-network.yaml",
+    "rule": "NETWORK_MODE",
+    "service": "agent-core"
+  },
+  {
+    "file": "container-network.yaml",
+    "rule": "NETWORK_MODE",
+    "service": "agent-core"
+  },
+  {
+    "file": "service-pid.yaml",
+    "rule": "PID_NAMESPACE",
+    "service": "agent-core"
+  },
+  {
+    "file": "host-userns.yaml",
+    "rule": "UNSUPPORTED_SERVICE",
+    "service": "agent-core"
+  },
+  {
+    "file": "host-cgroup.yaml",
+    "rule": "UNSUPPORTED_SERVICE",
+    "service": "agent-core"
+  },
+  {
+    "file": "host-uts.yaml",
+    "rule": "UNSUPPORTED_SERVICE",
+    "service": "agent-core"
+  },
+  {
+    "file": "root-group-add.yaml",
+    "rule": "UNSUPPORTED_SERVICE",
+    "service": "agent-core"
+  },
+  {
+    "file": "sysctls.yaml",
+    "rule": "UNSUPPORTED_SERVICE",
+    "service": "agent-core"
+  },
+  {
+    "file": "extra-hosts.yaml",
+    "rule": "UNSUPPORTED_SERVICE",
+    "service": "agent-core"
+  },
+  {
+    "file": "device-cgroup-rules.yaml",
+    "rule": "DEVICES",
+    "service": "agent-core"
+  },
+  {
+    "file": "string-privileged.yaml",
+    "rule": "PRIVILEGED",
+    "service": "agent-core"
+  },
+  {
+    "file": "override-fixture-command.yaml",
+    "service": "fixture-fake-internet",
+    "rule": "CREDENTIAL_COMMAND",
+    "override": true
+  },
+  {
+    "file": "browser-seccomp-other-service.yaml",
+    "rule": "SECURITY_OPTIONS",
+    "service": "agent-core"
+  },
+  {
+    "file": "browser-seccomp-modified.yaml",
+    "rule": "BROWSER_SECCOMP",
+    "service": "browser"
+  },
+  {
+    "file": "browser-seccomp-unconfined.yaml",
+    "rule": "UNCONFINED",
+    "service": "browser"
+  },
+  {
+    "file": "browser-command-args.yaml",
+    "rule": "CREDENTIAL_COMMAND",
+    "service": "browser"
+  },
+  {
+    "file": "browser-wrong-alias.yaml",
+    "rule": "NETWORK_MEMBERSHIP",
+    "service": "browser"
+  },
+  {
+    "file": "agent-core-command-args.yaml",
+    "rule": "CREDENTIAL_COMMAND",
+    "service": "agent-core"
+  },
+  {
+    "file": "agent-core-stub-command.yaml",
+    "rule": "CREDENTIAL_COMMAND",
+    "service": "agent-core"
+  },
+  {
+    "file": "console-localhost-port.yaml",
+    "rule": "PORTS",
+    "service": "agent-core"
+  },
+  {
+    "file": "agent-core-wrong-dockerfile.yaml",
+    "rule": "BUILD_SOURCE",
+    "service": "agent-core"
+  },
+  {
+    "file": "agent-core-unreviewed-init.yaml",
+    "service": "agent-core",
+    "rule": "INIT"
+  },
+  {
+    "file": "work-volume-renamed.yaml",
+    "rule": "VOLUME_ISOLATION",
+    "service": "volume:work"
+  },
+  {
+    "file": "work-volume-on-core.yaml",
+    "rule": "VOLUME_OWNERSHIP",
+    "service": "agent-core"
+  },
+  {
+    "file": "files-on-network.yaml",
+    "rule": "NETWORK_MODE",
+    "service": "files"
+  },
+  {
+    "file": "files-host-network.yaml",
+    "rule": "NETWORK_MODE",
+    "service": "files"
+  },
+  {
+    "file": "files-extra-volume.yaml",
+    "rule": "VOLUME_OWNERSHIP",
+    "service": "files"
+  },
+  {
+    "file": "work-on-browser-net.yaml",
+    "rule": "NETWORK_MEMBERSHIP",
+    "service": "work"
+  },
+  {
+    "file": "work-on-outside.yaml",
+    "rule": "NETWORK_MEMBERSHIP",
+    "service": "work"
+  },
+  {
+    "file": "work-excessive-pids.yaml",
+    "rule": "PIDS_LIMIT",
+    "service": "work"
+  },
+  {
+    "file": "work-secret-env.yaml",
+    "rule": "CREDENTIAL_ENV",
+    "service": "work"
+  },
+  {
+    "file": "exec-tmpfs-outside-work.yaml",
+    "rule": "TMPFS",
+    "service": "agent-core"
+  },
+  {
+    "file": "work-extra-tmpfs.yaml",
+    "rule": "TMPFS",
+    "service": "work"
+  },
+  {
+    "file": "work-net-internal.yaml",
+    "rule": "NETWORK_INTERNAL",
+    "service": "network:work-net"
+  },
+  {
+    "file": "work-writable-root.yaml",
+    "rule": "READ_ONLY",
+    "service": "work"
+  },
+  {
+    "file": "work-root-user.yaml",
+    "rule": "NON_ROOT",
+    "service": "work"
+  },
+  {
+    "file": "browser-policy-writable.yaml",
+    "rule": "VOLUME_OWNERSHIP",
+    "service": "browser"
+  },
+  {
+    "file": "browser-policy-on-core.yaml",
+    "rule": "VOLUME_OWNERSHIP",
+    "service": "agent-core"
+  }
+]

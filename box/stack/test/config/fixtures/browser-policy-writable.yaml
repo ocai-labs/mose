@@ -1,0 +1,6 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+# The browser must not be able to write its own policy.
+services:
+  browser:
+    volumes:
+      - browser-policy:/opt/box/policy

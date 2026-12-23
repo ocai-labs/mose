@@ -1,0 +1,4 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+services:
+  agent-core:
+    ports: ["127.0.0.1:18080:8080"]

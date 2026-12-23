@@ -1,0 +1,4 @@
+services:
+  agent-core:
+    build:
+      dockerfile: docker/Dockerfile.browser

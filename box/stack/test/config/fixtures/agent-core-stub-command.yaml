@@ -1,0 +1,5 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+# agent-core runs exactly the reviewed console backend command.
+services:
+  agent-core:
+    command: [node, /app/stub.mjs]

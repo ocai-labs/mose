@@ -1,0 +1,21 @@
+{
+  "name": "mose",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepare": "node scripts/install-hooks.mjs",
+    "test": "pnpm -r --if-present test && node --test \"scripts/*.test.mjs\"",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "check": "biome check .",
+    "format": "biome format --write .",
+    "account:reset": "node apps/host/scripts/account-reset.ts",
+    "host:docker": "node apps/host/scripts/docker-up.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15"
+  }
+}

@@ -1,0 +1,4 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+services:
+  browser:
+    security_opt: !override [no-new-privileges:true, seccomp=unconfined]

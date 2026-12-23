@@ -1,0 +1,108 @@
+# Product config of the box (Compose project mose-box). Test fixtures belong only in compose.test.yaml. The static
+# check in src/config-check.ts accepts exactly this shape; change both together.
+x-stub: &stub
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  user: "1000:1000"
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777"]
+  pids_limit: 64
+  mem_limit: 64m
+  cpus: 0.25
+  healthcheck:
+    test: [CMD, node, /app/stub.mjs, --healthcheck]
+    interval: 2s
+    timeout: 2s
+    retries: 15
+    start_period: 2s
+
+services:
+  # The console (takeover lock, src/console.ts) and the browser-tools runner the host starts with `exec`.
+  agent-core:
+    <<: *stub
+    mem_limit: 512m
+    # Docker counts threads. console.mjs runs about 11, each host attach (`exec … attach.mjs`) about 7, plus the
+    # browser-tools runner and short `docker exec` helpers (reaper, healthchecks).
+    pids_limit: 128
+    build: {context: ., dockerfile: docker/Dockerfile.agent}
+    # Console backend: Unix socket in /tmp only, no TCP listener.
+    command: [node, /app/console.mjs]
+    networks:
+      browser-net: {}
+  # Xvnc and Chromium only, no window manager or desktop: CDP for agent-core on browser-net (alias browser-cdp), RFB
+  # on a Unix socket for the host's noVNC (`exec … vnc-pipe.mjs`). The profile volume keeps site logins.
+  browser:
+    <<: *stub
+    command: [node, /app/browser.mjs]
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.browser
+    # Docker's default profile plus what Chromium's own namespace sandbox needs (see docker/seccomp-browser.json).
+    security_opt: [no-new-privileges:true, seccomp=./docker/seccomp-browser.json]
+    # Chromium keeps its shared memory here (--disable-dev-shm-usage: Docker's /dev/shm is 64 MB).
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=512m,mode=1777"]
+    # Measured 2026-12-07 (Docker Desktop, Chromium 156): idle with one tab 283 MiB and 149 tasks; six heavy sites
+    # open at once (news, shop, video, weather) peaked at 1.9 GiB and 637 tasks, back to 771 MiB / 236 when closed.
+    # The agent keeps at most 3 tabs of its own (src/tabs.ts). Docker counts threads; a capped pids limit makes
+    # Chromium crash, a capped memory limit kills a renderer (one tab). The old full desktop had 4g and 2048.
+    pids_limit: 1024
+    mem_limit: 3g
+    cpus: 2
+    healthcheck:
+      test: [CMD, node, /app/browser.mjs, --healthcheck]
+      interval: 2s
+      timeout: 4s
+      retries: 30
+      start_period: 10s
+    networks:
+      browser-net:
+        aliases: [browser-cdp]
+      outside: {}
+    volumes:
+      - browser-home:/home/agent
+      # The host's policy for this browser (search engine, home page), written through the files service; read-only
+      # here, so nothing in the browser can change its own policy.
+      - browser-policy:/opt/box/policy:ro
+  # The host's way into the work volume (the work container writes it too). It holds nothing but
+  # /work and the browser's policy and has no network; it idles, and the host talks to /app/files.mjs through one
+  # long-lived exec, and writes the policy with `exec … node /app/policy.mjs`.
+  files:
+    <<: *stub
+    mem_limit: 128m
+    network_mode: none
+    volumes:
+      - work:/work
+      - browser-policy:/policy
+
+  # The model's command line (shell_run): the host runs each command with `exec … node /app/shell.mjs`. It
+  # writes /work and reaches the internet on a network of its own, which the host's LAN block keeps off the LAN, private
+  # addresses and the Docker host; it shares no network with the browser. /tmp allows exec (pip builds run from it).
+  work:
+    <<: *stub
+    build: {context: ., dockerfile: docker/Dockerfile.work}
+    tmpfs: ["/tmp:rw,exec,nosuid,nodev,size=1g,mode=1777"]
+    pids_limit: 256
+    mem_limit: 2g
+    cpus: 2
+    networks:
+      work-net: {}
+    volumes:
+      - work:/work
+
+networks:
+  browser-net: {internal: true, enable_ipv6: false}
+  outside: {internal: false, enable_ipv6: false}
+  # The work container's way out (LAN-blocked like outside).
+  work-net: {internal: false, enable_ipv6: false}
+
+volumes:
+  # Home of the browser user: the Chromium profile (site logins).
+  browser-home: {}
+  # The work volume: the files service (the host's way in) and the work container (the model's commands). Project-scoped:
+  # mose-box_work.
+  work: {}
+  # The browser's second managed Chromium policy (user.json): the files service writes it, the browser reads it.
+  browser-policy: {}

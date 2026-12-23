@@ -1,0 +1,4 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+services:
+  agent-core:
+    sysctls: {net.ipv4.ip_forward: "1"}

@@ -1,0 +1,4 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+services:
+  agent-core:
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]

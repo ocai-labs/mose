@@ -1,0 +1,4 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+services:
+  agent-core:
+    extra_hosts: ["probe.invalid:127.0.0.1"]

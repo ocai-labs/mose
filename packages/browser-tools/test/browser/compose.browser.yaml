@@ -1,0 +1,5 @@
+# TEST ONLY: Playwright + the console exceed the stub's 64 MiB budget.
+# No isolation, command, network, mount or capability settings are changed.
+services:
+  agent-core:
+    mem_limit: 256m

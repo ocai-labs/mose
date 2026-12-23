@@ -1,0 +1,4 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+services:
+  agent-core:
+    volumes: [{type: npipe, source: "//./pipe/docker_engine", target: "//./pipe/docker_engine"}]

@@ -1,0 +1,4 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+services:
+  browser:
+    command: [node, /app/browser.mjs, --no-sandbox]

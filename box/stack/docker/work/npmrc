@@ -1,0 +1,2 @@
+# npm install -g goes to /work (the root filesystem is read-only); profile.sh puts its bin folder on PATH.
+prefix=/work/.npm-global

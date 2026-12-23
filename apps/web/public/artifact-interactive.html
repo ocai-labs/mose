@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Interactive artifact</title></head><body>
+<script>
+(() => {
+  'use strict';
+  // No peer-to-peer channel for the page's code: CSP connect-src does not cover WebRTC, which could carry what the
+  // page holds out of this frame. Removed before any page script runs, and not to be put back.
+  for (const name of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConnection', 'RTCDataChannel', 'RTCSessionDescription', 'RTCIceCandidate', 'RTCRtpSender', 'RTCRtpReceiver', 'RTCRtpTransceiver', 'RTCSctpTransport', 'RTCDtlsTransport', 'RTCIceTransport', 'RTCCertificate']) {
+    // Web IDL interfaces are configurable, so this replaces them; a frozen one (none today) would throw and stay.
+    try {
+      Object.defineProperty(window, name, { value: undefined, writable: false, configurable: false });
+    } catch {}
+  }
+  const challenge = crypto.randomUUID();
+  const announce = () => parent.postMessage({ type: 'artifact.ready', challenge }, '*');
+  let attempts = 0;
+  const retry = setInterval(() => { if (++attempts >= 40) clearInterval(retry); else announce(); }, 250);
+  const initialize = event => {
+    if (event.source !== parent || event.data?.type !== 'artifact.initialize' || event.data.challenge !== challenge || typeof event.data.html !== 'string') return;
+    removeEventListener('message', initialize);
+    clearInterval(retry);
+    const parsed = new DOMParser().parseFromString(event.data.html, 'text/html');
+    parsed.querySelectorAll('iframe,object,embed,base,meta[http-equiv]').forEach(element => {
+      element.remove();
+    });
+    const scripts = [...parsed.querySelectorAll('script')].map(script => ({ code: script.textContent, type: script.type, id: script.id }));
+    parsed.querySelectorAll('script').forEach(script => {
+      script.remove();
+    });
+    document.documentElement.replaceChildren(document.importNode(parsed.head, true), document.importNode(parsed.body, true));
+    // Code is already inlined by the host-backed resource pipeline. CSP denies
+    // external scripts, fetches, forms and frames; sandbox keeps this realm opaque.
+    for (const item of scripts) {
+      const script = document.createElement('script');
+      if (item.type) script.type = item.type;
+      if (item.id) script.id = item.id;
+      script.textContent = item.code; document.body.append(script);
+    }
+    document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true }));
+    dispatchEvent(new Event('load'));
+  };
+  addEventListener('message', initialize);
+  announce();
+})();
+</script></body></html>

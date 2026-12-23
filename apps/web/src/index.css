@@ -1,0 +1,227 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@source "../node_modules/streamdown/dist/*.js";
+@source "../node_modules/@streamdown/code/dist/*.js";
+
+/* main.tsx sets .dark on <html> from the system color scheme. */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * shadcn/ui theme (base-nova, neutral) with surface values.
+ * Layers, back to front: background (page) → secondary (agent bubble,
+ * composer, panels) → card / muted (cards, code) → popover (anything that floats over scrolling content: menus,
+ * dialogs, the agent name pill, the header buttons). Border, input, accent and muted text are alpha, so they stay
+ * visible on whichever layer they sit. Sidebar is the page color, as the rail is with the list folded; the open list
+ * takes the panel color in shell.tsx. Extra tokens: success, warning, highlight (search matches).
+ */
+:root {
+  --background: #fcfcfc;
+  --foreground: #111112;
+  --card: #f3f4f5;
+  --card-foreground: #111112;
+  --popover: #ffffff;
+  --popover-foreground: #111112;
+  --primary: #0064d4;
+  --primary-foreground: #ffffff;
+  --secondary: #e9eaeb;
+  --secondary-foreground: #111112;
+  --muted: #f3f4f5;
+  --muted-foreground: rgb(0 4 9 / 59%);
+  --accent: rgb(0 0 0 / 7.5%);
+  --accent-foreground: #111112;
+  --destructive: oklch(0.577 0.245 27.325);
+  --success: oklch(0.56 0.13 160);
+  --warning: oklch(0.62 0.15 60);
+  --highlight: oklch(0.945 0.129 101.54);
+  --border: rgb(0 0 0 / 10%);
+  --input: rgb(0 0 0 / 10%);
+  --ring: rgb(0 100 212 / 60%);
+  --radius: 0.75rem;
+  --sidebar: #fcfcfc;
+  --sidebar-foreground: #111112;
+  --sidebar-primary: #0064d4;
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: rgb(0 0 0 / 2.5%);
+  --sidebar-accent-foreground: #111112;
+  --sidebar-border: rgb(0 0 0 / 10%);
+  --sidebar-ring: rgb(0 100 212 / 60%);
+}
+
+.dark {
+  --background: #181819;
+  --foreground: #ffffff;
+  --card: #28292b;
+  --card-foreground: #ffffff;
+  --popover: #383b3d;
+  --popover-foreground: #ffffff;
+  --primary: #1793ff;
+  --primary-foreground: #ffffff;
+  --secondary: #1f1f20;
+  --secondary-foreground: #ffffff;
+  --muted: #28292b;
+  --muted-foreground: rgb(242 247 255 / 53%);
+  --accent: rgb(255 255 255 / 15%);
+  --accent-foreground: #ffffff;
+  --destructive: oklch(0.704 0.191 22.216);
+  --success: oklch(0.74 0.14 160);
+  --warning: oklch(0.8 0.14 75);
+  --highlight: oklch(0.476 0.114 61.907);
+  --border: rgb(255 255 255 / 12%);
+  --input: rgb(255 255 255 / 12%);
+  --ring: rgb(23 147 255 / 60%);
+  --sidebar: #181819;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #1793ff;
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: rgb(255 255 255 / 6%);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 12%);
+  --sidebar-ring: rgb(23 147 255 / 60%);
+}
+
+@theme inline {
+  /* Chinese on Windows uses Yu Gothic UI Semilight, the lighter face Chrome picks for English pages; YaHei
+     looked heavier and larger. Macs have neither and use PingFang. */
+  --font-sans: "Geist Variable", system-ui, "Yu Gothic UI Semilight", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --font-heading: var(--font-sans);
+  /* The UI type scale. Weight is set apart: font-medium 500, font-semibold
+     600. Rendered Markdown keeps its own sizes (message-markdown.tsx). The names are also listed in lib/cn.ts. */
+  --text-title-1: 30px;
+  --text-title-1--line-height: 34px;
+  --text-title-2: 22px;
+  --text-title-2--line-height: 28px;
+  --text-title-3: 18px;
+  --text-title-3--line-height: 26px;
+  --text-body-status: 17px;
+  --text-body-status--line-height: 22px;
+  --text-body: 16px;
+  --text-body--line-height: 22px;
+  --text-subheadline: 14px;
+  --text-subheadline--line-height: 20px;
+  --text-footnote: 13px;
+  --text-footnote--line-height: 18px;
+  --text-caption-1: 12px;
+  --text-caption-1--line-height: 16px;
+  --text-caption-2: 11px;
+  --text-caption-2--line-height: 13px;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-warning: var(--warning);
+  --color-highlight: var(--highlight);
+  --color-success: var(--success);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* The typing dots (chat-view/messages.tsx): each dot lifts and brightens in turn, 1.2s a cycle; with reduced motion
+   they only pulse. */
+@theme {
+  --animate-typing-dot: typing-dot 1.2s ease-in-out infinite;
+  --animate-typing-pulse: typing-pulse 1.2s ease-in-out infinite;
+  @keyframes typing-dot {
+    0%,
+    60%,
+    100% {
+      opacity: 0.4;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+  }
+  @keyframes typing-pulse {
+    0%,
+    100% {
+      opacity: 0.4;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+}
+
+/* A message jumped to from a reply's quote (chat-view/messages.tsx) glows a moment: a soft blue light
+   around its bubble, in, held, out. */
+@theme {
+  --animate-reply-glow: reply-glow 0.6s ease-out;
+  @keyframes reply-glow {
+    0%,
+    100% {
+      box-shadow: 0 0 14px rgb(0 116 232 / 0%);
+    }
+    33%,
+    58% {
+      box-shadow: 0 0 14px rgb(0 116 232 / 65%);
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    /* Native scrollbars that remain (code blocks, step output) stay thin and quiet. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  html,
+  body,
+  #root {
+    @apply h-full;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/*
+ * CSPProvider disables Base UI's runtime style tags. Keep its scrollbar rules
+ * here so ScrollArea works with the bridge's style-src 'self' policy.
+ */
+.base-ui-disable-scrollbar {
+  scrollbar-width: none;
+}
+.base-ui-disable-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Printed decks (DeckPreview): one sheet per page, the size of the 1280 x 720 page canvas, no margins. */
+@page deck {
+  size: 1280px 720px;
+  margin: 0;
+}

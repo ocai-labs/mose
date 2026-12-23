@@ -1,0 +1,29 @@
+# The browser the agent drives and the user watches: Debian 13, TigerVNC (Unix socket only) and Chromium, nothing
+# else. No window manager or desktop: Chromium's window is placed to fill the Xvnc screen (browser.mjs).
+FROM node:22-trixie-slim@sha256:8eb619e402eaede1748a3c8173bffab391592812e85136452f781741c7242ddf
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      tigervnc-standalone-server tigervnc-tools tini procps \
+      chromium fonts-noto-cjk fonts-liberation fonts-dejavu-core ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+# The node user (1000) becomes the browser user. Its home is the browser's own volume (Chromium profile inside).
+RUN usermod -l agent -d /home/agent -m node && groupmod -n agent node
+COPY --chmod=755 docker/no-core-dumps.sh /usr/local/bin/no-core-dumps
+COPY docker/browser/chromium-flags /etc/chromium.d/box
+# BrowserSignin 0: Debian's Chromium has no Google OAuth, so its browser sign-in (DICE) fails after a web login to
+# Google and then signs the web session out too (X2 finding 8). Websites log in by cookies only. RestoreOnStartup 1
+# also keeps session cookies across restarts.
+COPY docker/browser/chromium-policy.json /etc/chromium/policies/managed/box.json
+# The second managed policy, the user's search engine and home page: a link to the browser-policy volume, which the
+# host writes through the files service (docker/policy.mjs) and this container mounts read-only. Chromium merges the
+# two files; they share no policy. Until the host writes it the link leads nowhere, and Chromium uses box.json alone.
+RUN mkdir -p /opt/box/policy && chown 1000:1000 /opt/box/policy \
+    && ln -s /opt/box/policy/user.json /etc/chromium/policies/managed/user.json
+COPY docker/browser/vnc-pipe.mjs /opt/box/vnc-pipe.mjs
+COPY docker/browser.mjs /app/browser.mjs
+USER 1000:1000
+WORKDIR /home/agent
+# tini is PID 1 (after no-core-dumps execs it, so it and everything below keep the filter): processes orphaned when
+# Chromium restarts are re-parented to PID 1, and node there never reaps them (zombies). tini forwards the signals
+# browser.mjs handles (SIGTERM, SIGUSR1, SIGUSR2) to it.
+ENTRYPOINT ["/usr/local/bin/no-core-dumps", "/usr/bin/tini", "--"]
+CMD ["node", "/app/browser.mjs"]

@@ -1,0 +1,4 @@
+# UNSAFE: config-parser regression fixture. NEVER start this file.
+services:
+  agent-core:
+    tmpfs: !override ["/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777", "/data:rw"]
