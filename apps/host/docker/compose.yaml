@@ -27,6 +27,8 @@ services:
       MOSE_MODEL: ${MOSE_MODEL:-}
       # With LAN access: this computer's LAN Host names (host:port), the only ones besides localhost the host takes.
       MOSE_LAN_HOSTS: ${MOSE_LAN_HOSTS:-}
+      # Where the port above is published: only on 127.0.0.1 may the account be created through Docker's bridge.
+      MOSE_PUBLISHED_ON: ${MOSE_HOST_BIND:-127.0.0.1}
       # Lower only to try recurring tasks quickly (the default is 15 minutes).
       MOSE_SCHEDULE_MIN_INTERVAL: ${MOSE_SCHEDULE_MIN_INTERVAL:-}
       # For a bug report: each conversation's model calls and page events also go to <dir>/<conversation>.jsonl. A

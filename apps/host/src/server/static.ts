@@ -64,7 +64,7 @@ export function contentSecurityPolicy(pathname: string, host: string | undefined
     return "sandbox allow-same-origin; default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src blob: data:; font-src data:; media-src blob: data:; frame-src 'none'; connect-src 'none'; form-action 'none'; frame-ancestors 'self'; base-uri 'none'";
   if (pathname === '/artifact-interactive.html')
     return "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; media-src blob: data:; font-src data:; connect-src 'none'; frame-src 'none'; form-action 'none'; frame-ancestors 'self'; base-uri 'none'";
-  return `default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https:; media-src blob: data:; font-src 'self'; connect-src 'self' ws://${host} wss://${host}${publicHost && publicHost !== host?.toLowerCase() ? ` wss://${publicHost}` : ''}; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`;
+  return `default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src blob: data:; font-src 'self'; connect-src 'self' ws://${host} wss://${host}${publicHost && publicHost !== host?.toLowerCase() ? ` wss://${publicHost}` : ''}; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`;
 }
 
 /** Serves GET/HEAD requests from root, the SPA's index.html for unknown non-asset paths. */

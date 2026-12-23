@@ -83,7 +83,8 @@ export class ChatGptSession {
   }
 
   #refresh(tokens: ChatGptTokens): Promise<ChatGptTokens> {
-    this.#refreshing ??= refreshTokens(this.backend, tokens, this.fetch, this.#now)
+    if (this.#refreshing) return this.#refreshing;
+    const refreshing = refreshTokens(this.backend, tokens, this.fetch, this.#now)
       .then(
         fresh => {
           // Signed out (or in again) while it ran: what is saved now wins.
@@ -99,8 +100,10 @@ export class ChatGptSession {
         },
       )
       .finally(() => {
-        this.#refreshing = undefined;
+        // Not one started since, after a sign-out and a new sign-in.
+        if (this.#refreshing === refreshing) this.#refreshing = undefined;
       });
-    return this.#refreshing;
+    this.#refreshing = refreshing;
+    return refreshing;
   }
 }

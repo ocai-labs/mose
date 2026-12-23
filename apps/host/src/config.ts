@@ -10,6 +10,8 @@ export interface HostConfig {
   vaultKey?: string;
   port: number;
   listen: string;
+  /** In Docker (MOSE_PUBLISHED_ON, from compose.yaml): the computer's address the port is published on. */
+  publishedOn?: string;
   /** In Docker with LAN access (MOSE_LAN_HOSTS, filled in by docker-up.mjs): the Host names, with the published port,
    * other devices reach this computer by (its LAN addresses, <name>.local). Empty: this computer only. */
   lanHosts: string[];
@@ -82,6 +84,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): HostConfig {
     ...(env.MOSE_VAULT_KEY?.trim() ? { vaultKey: env.MOSE_VAULT_KEY.trim() } : {}),
     port: number(env.MOSE_PORT, 8787),
     listen: env.MOSE_LISTEN ?? '127.0.0.1',
+    ...(env.MOSE_PUBLISHED_ON?.trim() ? { publishedOn: env.MOSE_PUBLISHED_ON.trim() } : {}),
     lanHosts: hostList(env.MOSE_LAN_HOSTS),
     chatgptCallbackHost: env.MOSE_CHATGPT_CALLBACK_HOST?.trim() || '127.0.0.1',
     repoRoot,

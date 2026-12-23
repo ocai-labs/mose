@@ -7,7 +7,7 @@
 // can close both consistently. Here as well: scheduled reminders and tasks and their runs (ScheduleRepo), the feed of
 // every conversation's Activity (FeedRepo), the delegated tasks with their workers' histories (`tasks`) and the user's
 // messages across conversations (`userMessages`). A Conversation sees only its own rows, through forConversation(id).
-import { mkdirSync } from 'node:fs';
+import { chmodSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { type ActivityNote, type ChatItem, MAIN, type TurnOutcome } from '@mose/protocol';
@@ -57,7 +57,7 @@ export interface ConversationRecord {
 }
 
 export const PAGE = 50;
-/** Bumped when the tables change; an older file is emptied and rebuilt (no migrations). */
+/** Bumped when the tables change; a file of another version is copied (backup) and then rebuilt empty (no migrations). */
 const SCHEMA_VERSION = 5;
 /** The tables that hold a conversation's rows: deleting a topic empties them of its rows. */
 const TOPIC_TABLES = 'items messages turns pending_inputs meta schedules schedule_runs feed delegated_tasks'.split(' ');
@@ -92,13 +92,17 @@ export class TranscriptStore implements ScheduleRepo, FeedRepo {
   readonly #feed: FeedRepo;
   readonly tasks: TaskRepo;
   readonly userMessages: UserMessages;
+  /** Where a file of another version was copied before it was emptied. */
+  readonly backup: string | undefined;
 
   constructor(file: string) {
     if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
     this.#db = new DatabaseSync(file);
     this.#db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL;');
     const version = (this.#db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
-    if (version !== SCHEMA_VERSION)
+    if (version !== SCHEMA_VERSION) {
+      // A copy that fails throws: the file stays as it is.
+      this.backup = this.#backUp(file, version);
       this.#db.exec(`
         DROP TABLE IF EXISTS items; DROP TABLE IF EXISTS messages; DROP TABLE IF EXISTS turns;
         DROP TABLE IF EXISTS pending_inputs; DROP TABLE IF EXISTS meta; DROP TABLE IF EXISTS conversations;
@@ -106,6 +110,7 @@ export class TranscriptStore implements ScheduleRepo, FeedRepo {
         DROP TABLE IF EXISTS delegated_tasks;
         PRAGMA user_version = ${SCHEMA_VERSION};
       `);
+    }
     this.#db.exec(`
       CREATE TABLE IF NOT EXISTS conversations (
         id TEXT PRIMARY KEY, kind TEXT NOT NULL, title TEXT NOT NULL, title_source TEXT NOT NULL,
@@ -141,6 +146,16 @@ export class TranscriptStore implements ScheduleRepo, FeedRepo {
          VALUES (?, 'main', '', 'message', ?, ?)`,
       )
       .run(MAIN, now, now);
+  }
+
+  /** Copies the whole file next to it, readable by its owner only; undefined when there is nothing to keep. */
+  #backUp(file: string, version: number): string | undefined {
+    if (file === ':memory:' || !this.#db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table'").get())
+      return undefined;
+    const copy = `${file}.v${version}-${new Date().toISOString().replace(/[:.]/g, '-')}.bak`;
+    this.#db.prepare('VACUUM INTO ?').run(copy);
+    chmodSync(copy, 0o600);
+    return copy;
   }
 
   close() {

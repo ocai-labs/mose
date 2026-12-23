@@ -67,6 +67,15 @@ describe('ChatGptSession', () => {
     expect(offline.value).toBeDefined();
   });
 
+  it('keeps the tokens when OpenAI is busy or failing', async () => {
+    for (const status of [403, 408, 429, 500, 503]) {
+      const store = new MemoryStore(tokens({ expiresAt: 0 }));
+      const busy = fakeFetch(() => json(status, { error: 'try_later' }));
+      await expect(session(store, busy.fetch).credentials()).rejects.toMatchObject({ code: 'network' });
+      expect(store.value).toBeDefined();
+    }
+  });
+
   it('does not bring back tokens signed out during a refresh', async () => {
     let answer!: (response: Response) => void;
     const fake = fakeFetch(() => new Promise<Response>(resolve => (answer = resolve)));

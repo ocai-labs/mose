@@ -135,7 +135,12 @@ export class SignIn {
     this.#timer = setTimeout(() => this.#end(new ChatGptAuthError('timeout')), options.timeoutMs ?? SIGN_IN_TIMEOUT_MS);
     this.#timer.unref?.();
     server?.on('request', (request, response) => {
-      const url = new URL(request.url ?? '/', 'http://localhost/');
+      // A request target such as `//` is no URL: refused here, as a throw in this listener would end the host.
+      const url = URL.parse(request.url ?? '/', 'http://localhost/');
+      if (!url) {
+        response.writeHead(400).end();
+        return;
+      }
       if (url.pathname !== backend.callbackPath) {
         response.writeHead(404).end();
         return;

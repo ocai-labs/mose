@@ -427,4 +427,25 @@ describe('a transcript from an older version', () => {
     expect(main.browserTurns()).toEqual(new Set(['t1']));
     db.close();
   });
+
+  it('is copied before it is emptied, a newer one too; a new or current file is not', () => {
+    const path = file();
+    const first = new TranscriptStore(path);
+    expect(first.backup).toBeUndefined();
+    first.forConversation(MAIN).beginTurn('kept');
+    first.close();
+    const current = new TranscriptStore(path);
+    expect(current.backup).toBeUndefined();
+    current.close();
+    const newer = new DatabaseSync(path);
+    newer.exec('PRAGMA user_version = 99;');
+    newer.close();
+    const db = new TranscriptStore(path);
+    expect(db.forConversation(MAIN).hasTurn('kept')).toBe(false);
+    expect(db.backup).toContain('.v99-');
+    db.close();
+    const copy = new DatabaseSync(db.backup!);
+    expect(copy.prepare('SELECT id FROM turns').all()).toEqual([{ id: 'kept' }]);
+    copy.close();
+  });
 });

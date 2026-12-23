@@ -75,7 +75,7 @@ describe('a reply group', () => {
       user('u1', 'make two'),
       agent(
         'a1',
-        'Pictures:\n![red](https://x.co/a.png) ![blue](https://x.co/b.png)\n[Notes](/work/notes.txt)\nhttps://example.com',
+        'Pictures:\n![red](https://x.co/a.png) ![blue](/work/b.png)\n[Notes](/work/notes.txt)\nhttps://example.com',
         {
           phase: 'final_answer',
           done: true,
@@ -84,7 +84,10 @@ describe('a reply group', () => {
     ]);
     expect(html).toContain('flex flex-col gap-1');
     expect(html).toContain('data-slot="reply-images"');
-    expect(html).toMatch(/<img[^>]*src="https:\/\/x\.co\/a\.png"/);
+    // A web picture waits for a click: loading it would tell its site what its address says.
+    expect(html).not.toMatch(/<img[^>]*x\.co/);
+    expect(html).toMatch(/<img[^>]*src="\/api\/work\/file\?path=%2Fwork%2Fb\.png"/);
+    expect(html).toContain('title="https://x.co/a.png"');
     expect(html).toContain('size-[171px]');
     expect(html).toContain('data-slot="reply-file"');
     expect(html).toContain('>Notes<');

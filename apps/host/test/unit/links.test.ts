@@ -347,6 +347,34 @@ describe('GET /api/link/(image|icon)/<id>', () => {
   });
 });
 
+describe('POST /api/link/image', () => {
+  it('names a web picture for a signed-in page only, and refuses what is not public', async () => {
+    const registry = new LinkImageRegistry();
+    const bytes = await picture(100, 50);
+    const { deps, request } = fetching(() => ({ status: 200, bytes, contentType: 'image/png' }));
+    const { base, cookie, get } = await serve({ images: new LinkImages({ registry, fetch: deps }) });
+    const post = (body: unknown, headers: Record<string, string> = { cookie }) =>
+      fetch(`${base}/api/link/image`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...headers },
+        body: JSON.stringify(body),
+      });
+    const url = 'https://a.com/cat.png';
+    expect((await post({ url }, {})).status).toBe(401);
+    expect((await post({ url }, { cookie, origin: 'https://evil.example' })).status).toBe(403);
+    expect((await get('/api/link/image')).status).toBe(405);
+    for (const bad of [{}, null, { url: 'http://a.com/cat.png' }, { url: 'https://127.0.0.1/cat.png' }])
+      expect((await post(bad)).status).toBe(400);
+    const answer = await post({ url });
+    expect(answer.status).toBe(200);
+    const { path } = (await answer.json()) as { path: string };
+    expect(path).toBe(`/api/link/image/${LinkImageRegistry.id(url)}`);
+    // Naming it fetches nothing; showing it does.
+    expect(request).not.toHaveBeenCalled();
+    expect((await get(path)).status).toBe(200);
+  });
+});
+
 describe('link.preview over /ws', () => {
   async function socket(linkPreview: PagesDeps['linkPreview']) {
     const { base, cookie } = await serve({ linkPreview });

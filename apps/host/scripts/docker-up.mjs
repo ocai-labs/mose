@@ -64,7 +64,12 @@ try {
   process.exit(1);
 }
 const trustedProxies = process.env.MOSE_TRUSTED_PROXIES || fromFile.MOSE_TRUSTED_PROXIES || '';
-const lanHosts = lanIps.length ? [...lanIps, `${hostname().toLowerCase()}.local`].map(name => `${name}:${PORT}`) : [];
+// No account yet: this computer only, so nobody else on the network can create it first.
+const accountMissing = !existsSync(join(stateDir, 'account.json'));
+const lanHosts =
+  lanIps.length && !accountMissing
+    ? [...lanIps, `${hostname().toLowerCase()}.local`].map(name => `${name}:${PORT}`)
+    : [];
 
 const compose = composeArgs =>
   spawnSync('docker', ['compose', '-f', join(repo, 'apps/host/docker/compose.yaml'), ...composeArgs], {
@@ -90,6 +95,8 @@ const withProfiles = ['down', 'stop', 'restart', 'rm', 'ps', 'logs', 'kill'];
 if (args.length) process.exit(compose(withProfiles.includes(args[0]) ? ['--profile', '*', ...args] : args).status ?? 1);
 
 if (lan && !lanIps.length) console.log('MOSE_LAN is on, but this computer has no LAN address: this computer only.');
+if (lanIps.length && accountMissing)
+  console.log('MOSE_LAN waits for the account: create it on this computer first, then run this again.');
 if (!gatewayKey)
   console.log('AI_GATEWAY_API_KEY is not set (environment or .env): the chat opens, but Send stays blocked.');
 const up = compose(['up', '-d', '--build', '--remove-orphans']);
@@ -111,7 +118,7 @@ const ready = await (async () => {
 console.log(
   ready
     ? `\nMose is ready: ${PAGE}\nThe first visit creates the account.${
-        lanIps.length
+        lanHosts.length
           ? `\nOn the home network (the iOS app): ${lanIps.map(ip => `http://${ip}:${PORT}/`).join('  ')}` +
             '\nIf a phone cannot reach it, allow Docker through the firewall for private networks.'
           : ''

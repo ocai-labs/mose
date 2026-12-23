@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { PassThrough, Readable } from 'node:stream';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Accounts, verifyPassword } from '../../src/server/accounts.ts';
-import { type AuthApi, handleApi } from '../../src/server/auth-http.ts';
+import { type AuthApi, clientAddress, handleApi, setupAllowed } from '../../src/server/auth-http.ts';
 import { createHostServer } from '../../src/server/http.ts';
 import { LoginBackoff } from '../../src/server/login-backoff.ts';
 import { Pages } from '../../src/server/pages.ts';
@@ -340,9 +340,9 @@ describe('requests from another machine (LAN access on)', () => {
     await handleApi(api, req, res, path);
     return { status, headers };
   }
-  const api = (listen = '127.0.0.1', now = () => 0): AuthApi => ({
+  const api = (publishedOn?: string, now = () => 0): AuthApi => ({
     accounts: new Accounts(),
-    listen,
+    ...(publishedOn ? { publishedOn } : {}),
     backoff: new LoginBackoff(now),
     signedOut: () => {},
     log: () => {},
@@ -357,14 +357,61 @@ describe('requests from another machine (LAN access on)', () => {
     expect(lan.accounts.exists()).toBe(false);
     expect((await call(lan, '/api/auth/setup', body, '::ffff:127.0.0.1')).status).toBe(204);
     // In Docker the socket shows the bridge; compose publishes the port on 127.0.0.1 only.
-    const docker = api('0.0.0.0');
+    const docker = api('127.0.0.1');
     expect((await call(docker, '/api/auth/setup', body, '172.17.0.1', '192.168.1.5:8787')).status).toBe(403);
     expect((await call(docker, '/api/auth/setup', body, '172.17.0.1', 'localhost:8787')).status).toBe(204);
+    // With the port published on the LAN, or no word of where it is, the bridge may be anyone.
+    for (const open of [api('0.0.0.0'), api()]) {
+      expect((await call(open, '/api/auth/setup', body, '172.17.0.1', 'localhost:8787')).status).toBe(403);
+      expect(open.accounts.exists()).toBe(false);
+    }
+  });
+
+  it('does not set up the account for someone a proxy on this computer forwards', () => {
+    const from = (headers: Record<string, string>, remoteAddress = '127.0.0.1') =>
+      ({
+        headers: { host: 'localhost:8787', ...headers },
+        socket: { remoteAddress },
+      }) as unknown as http.IncomingMessage;
+    expect(setupAllowed(from({}))).toBe(true);
+    expect(setupAllowed(from({ 'x-forwarded-for': '127.0.0.1' }))).toBe(true);
+    expect(setupAllowed(from({ 'x-forwarded-for': '127.0.0.1, 203.0.113.9' }))).toBe(false);
+    expect(setupAllowed(from({ forwarded: 'for=203.0.113.9' }))).toBe(false);
+    expect(setupAllowed(from({ 'x-forwarded-for': '100.64.0.7' }, '172.18.0.3'), '127.0.0.1')).toBe(false);
+  });
+
+  it('tells sign-ins through a trusted proxy apart by the address it names, and never exempts them', () => {
+    const pub = { url: '', origin: '', host: 'pi.example.ts.net', trustedProxies: new Set(['172.18.0.3']) };
+    const who = (remoteAddress: string, forwardedFor?: string, host = 'localhost:8787', publishedOn?: string) =>
+      clientAddress(
+        {
+          headers: { host, ...(forwardedFor ? { 'x-forwarded-for': forwardedFor } : {}) },
+          socket: { remoteAddress },
+        } as unknown as http.IncomingMessage,
+        pub,
+        publishedOn,
+      );
+    expect(who('127.0.0.1')).toBeUndefined();
+    expect(who('::ffff:127.0.0.1')).toBeUndefined();
+    // A proxy on this computer: its visitor, also when it names none.
+    expect(who('127.0.0.1', '203.0.113.9')).toBe('203.0.113.9');
+    expect(who('127.0.0.1', 'garbage')).toBe('proxy');
+    expect(who('127.0.0.1', undefined, 'pi.example.ts.net')).toBe('proxy');
+    // Only the entry the proxy added counts; one the visitor sent does not.
+    expect(who('172.18.0.3', '198.51.100.1, 203.0.113.9')).toBe('203.0.113.9');
+    expect(who('172.18.0.3')).toBe('172.18.0.3');
+    // Not a trusted proxy, or one a LAN device could pose as.
+    expect(who('192.168.1.20', '203.0.113.9')).toBe('192.168.1.20');
+    expect(who('172.18.0.3', '203.0.113.9', undefined, '0.0.0.0')).toBe('172.18.0.3');
+    // One IPv6 network is one visitor.
+    expect(who('172.18.0.3', '2001:db8:1:2::5')).toBe('2001:db8:1:2::/64');
+    expect(who('172.18.0.3', '2001:db8:1:2:aaaa:bbbb:cccc:1')).toBe('2001:db8:1:2::/64');
+    expect(who('172.18.0.3', '2001:db8::9')).toBe('2001:db8:0:0::/64');
   });
 
   it('makes another machine wait after wrong passwords, never this one, and forgets it after the right one', async () => {
     let now = 0;
-    const lan = api('127.0.0.1', () => now);
+    const lan = api(undefined, () => now);
     await lan.accounts.create('ada', 'correct horse');
     const wrong = { username: 'ada', password: 'not the one' };
     for (let i = 0; i < 5; i++) expect((await call(lan, '/api/auth/login', wrong, '192.168.1.20')).status).toBe(401);

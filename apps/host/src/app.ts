@@ -117,6 +117,8 @@ export function createHost(parts: HostParts): Host {
   const { config, log } = parts;
   mkdirSync(config.stateDir, { recursive: true, mode: 0o700 });
   const store = new TranscriptStore(join(config.stateDir, 'transcript.db'));
+  if (store.backup)
+    log(`[transcript] The database is from another version: starting empty, the old one is ${store.backup}`);
   const memory = new Memory(join(config.stateDir, 'memory'), join(config.stateDir, 'memory-index.db'), log);
   const accounts = new Accounts(join(config.stateDir, 'account.json'));
   // Saved sign-ins: their passwords are hidden from everything the model and pages see, like the host's own keys.
@@ -519,7 +521,7 @@ export function createHost(parts: HostParts): Host {
     webDist: config.webDist,
     log,
     hostOk,
-    listen: config.listen,
+    ...(config.publishedOn ? { publishedOn: config.publishedOn } : {}),
     publicAccess: settings.publicAccess,
     ...(workspace ? { workFiles: workspace.files } : {}),
   });

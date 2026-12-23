@@ -21,6 +21,8 @@ export const chat: Record<string, string> = {
   'Fill in text': '填写文字',
   'Go back': '返回上一页',
   'Image cannot be displayed': '图片无法显示',
+  'Show picture from {host}': '显示来自 {host} 的图片',
+  'Loading picture…': '正在加载图片…',
   'Image is too large': '图片太大',
   'Image to send': '待发送的图片',
   'Image {number}': '图片 {number}',

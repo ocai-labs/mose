@@ -200,7 +200,7 @@ export function checkProductConfig(input: unknown): Violation[] {
     add('$project', 'SERVICE_SET', 'Exactly the product services are required.');
   for (const [name, service] of Object.entries(services)) checkService(name, object(service), false, add);
 
-  if (!sameSet(keys(config.networks), boxNetworks)) add('$networks', 'NETWORK_SET', 'Networks must match the ADR.');
+  if (!sameSet(keys(config.networks), boxNetworks)) add('$networks', 'NETWORK_SET', 'Networks must match the reviewed set.');
   for (const [name, value] of Object.entries(object(config.networks))) {
     const network = object(value);
     if (network.enable_ipv6 !== false) add(`network:${name}`, 'IPV6_DISABLED', 'IPv6 must be explicitly disabled.');
@@ -390,7 +390,7 @@ function checkService(name: string, service: ObjectMap, fixture: boolean, add: A
     Object.entries(networks).every(([network, value]) => {
       const alias = fixture ? undefined : listenerAliases[name]?.[network];
       return alias ? isDeepStrictEqual(value, { aliases: [alias] }) : value === null || keys(value).length === 0;
-    }), 'NETWORK_MEMBERSHIP', 'Network attachments must exactly match the ADR (fixtures: outside only).');
+    }), 'NETWORK_MEMBERSHIP', 'Network attachments must exactly match the reviewed set (fixtures: outside only).');
   for (const value of array(service.volumes)) {
     const mount = object(value);
     require(!/docker\.sock|containerd\.sock|podman\.sock|docker_engine|cri-dockerd\.sock/i.test(

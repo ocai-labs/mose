@@ -1,9 +1,11 @@
 // A picture in Markdown (a reply, a document): a web picture, an inline data image, or a picture in the workspace (one
-// the agent made with image_generate, say), which the host serves from /api/work/file as an image only.
-import { ImageOff } from 'lucide-react';
+// the agent made with image_generate, say), which the host serves from /api/work/file as an image only. A web picture
+// waits for a click and comes through the host: its address could carry the chat's words to whoever wrote it.
+import { Image as ImageIcon, ImageOff } from 'lucide-react';
 import { useContext, useState } from 'react';
 import { t } from '@/lib/i18n.ts';
 import { workFileUrl } from '@/lib/library.ts';
+import { webPicturePath } from '@/lib/link-image.ts';
 import { workspaceReference } from '@/lib/markdown/resource.ts';
 import { cn } from '@/lib/utils';
 import { MarkdownBasePath } from './markdown-links.tsx';
@@ -39,7 +41,33 @@ export function MarkdownImage({
 }) {
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
-  const src = imageSource(given, useContext(MarkdownBasePath));
+  /** A web picture's path on the host, once asked for. */
+  const [fetched, setFetched] = useState<{ from: string; path?: string }>();
+  const source = imageSource(given, useContext(MarkdownBasePath));
+  const web = source !== undefined && /^https:/i.test(source);
+  const asked = web && fetched?.from === source ? fetched : undefined;
+  const src = web ? asked?.path : source;
+  if (web && !src && !failed) {
+    const show = () => {
+      setFetched({ from: source });
+      webPicturePath(source).then(
+        path => setFetched({ from: source, path }),
+        () => setFailed(true),
+      );
+    };
+    return (
+      <button
+        type="button"
+        className={cn(notice, 'cursor-pointer hover:bg-secondary')}
+        disabled={asked !== undefined}
+        onClick={show}
+        title={source}
+      >
+        <ImageIcon aria-hidden />
+        {asked ? t('Loading picture…') : t('Show picture from {host}', { host: URL.parse(source)?.host ?? source })}
+      </button>
+    );
+  }
   if (!src || failed)
     return (
       <span className={notice} role="img" aria-label={alt || t('Image')}>

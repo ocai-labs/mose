@@ -15,7 +15,7 @@ if (import.meta.main) {
   const removed = resetAccount(stateDir);
   console.log(
     removed
-      ? `Removed the account in ${stateDir}. Open the web app to create a new one; every browser and app has been signed out.`
+      ? `Removed the account in ${stateDir}. Open the web app to create a new one; every browser and app has been signed out. In Docker with MOSE_LAN on, run pnpm host:docker first: the account is only created while the page is on this computer alone.`
       : `There is no account in ${stateDir}; the web app already asks to create one.`,
   );
 }

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { createServer } from 'node:net';
+import { connect, createServer } from 'node:net';
 import { describe, expect, it } from 'vitest';
 import { authorizeUrl, codeFromRedirect, createPkce, SignIn } from '../src/auth/sign-in.ts';
 import { type ChatGptBackend, codexBackend } from '../src/backend.ts';
@@ -78,6 +78,25 @@ describe('SignIn', () => {
     expect(form.code_verifier).toMatch(/^[\w-]{43,}$/);
     // The callback port is free again.
     await expect(fetch(`http://127.0.0.1:${port}/auth/callback`)).rejects.toThrow();
+  });
+
+  it('answers a request that names no address with 400 and goes on', async () => {
+    const port = await freePort();
+    const signIn = await SignIn.start(codexBackend, { listenPort: port });
+    const answer = await new Promise<string>((resolve, reject) => {
+      let text = '';
+      const socket = connect(port, '127.0.0.1', () =>
+        socket.write('GET // HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n'),
+      );
+      socket
+        .on('data', chunk => (text += chunk))
+        .on('end', () => resolve(text))
+        .on('error', reject);
+    });
+    expect(answer).toMatch(/^HTTP\/1\.1 400 /);
+    expect((await fetch(`http://127.0.0.1:${port}/other`)).status).toBe(404);
+    signIn.cancel();
+    await signIn.closed;
   });
 
   it('takes a pasted address when the port is taken', async () => {

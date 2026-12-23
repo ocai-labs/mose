@@ -1,12 +1,12 @@
 // A link card's picture and site icon, served by the host (http.ts) so the page's CSP keeps
-// `img-src 'self'` and no third party sees the user's address or cookies. Only URLs a preview named (the registry in
-// preview.ts) are fetched, through the same SSRF-safe reader as previews; the bytes must be PNG, JPEG, WebP or
+// `img-src 'self'` and no third party sees the user's address or cookies. Only URLs a preview named, or
+// the user asked for with a click (the registry in preview.ts), are fetched, through the same SSRF-safe reader as previews; the bytes must be PNG, JPEG, WebP or
 // GIF by their own signature (never SVG or ICO), and they are always re-encoded: first frame only, turned upright,
 // pixels capped, 768 px wide at most (icons 64 px square), WebP at quality 80 with no metadata. The page never gets
 // the site's own bytes.
 import { setTimeout as sleep } from 'node:timers/promises';
 import { type LinkImageRegistry, linkImageRegistry } from './preview.ts';
-import { type PublicFetchDependencies, PublicResourceError, readPublicResource } from './public-fetch.ts';
+import { type PublicFetchDependencies, PublicResourceError, publicUrl, readPublicResource } from './public-fetch.ts';
 
 export type LinkImageKind = 'image' | 'icon';
 /** not_found: an id no preview named (or one forgotten). unavailable: the fetch failed or the bytes were refused. */
@@ -79,6 +79,11 @@ export class LinkImages {
     this.#transcodes = options.transcodes ?? 2;
     this.#queue = options.queue ?? 16;
     this.#retryMs = options.retryMs ?? 500;
+  }
+
+  /** Names a picture the user asked to see (a web picture in a reply): its path. Throws for a URL that is not public. */
+  name(url: string): string {
+    return `/api/link/image/${this.#registry.register(publicUrl(url).href)}`;
   }
 
   /** Whether a preview named this id. */

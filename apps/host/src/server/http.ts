@@ -7,12 +7,12 @@
 import http from 'node:http';
 import type { Duplex } from 'node:stream';
 import { STT_MAX_FRAME_BYTES } from '@mose/protocol';
-import { serveLinkImage } from '../links/http.ts';
+import { LINK_IMAGE_ROUTE, nameLinkImage, serveLinkImage } from '../links/http.ts';
 import type { LinkImages } from '../links/images.ts';
 import type { WorkFiles } from '../work/files.ts';
 import { serveWorkFile, WORK_FILE_ROUTE } from '../work/http.ts';
 import type { Accounts } from './accounts.ts';
-import { authenticateRequest, handleApi, isPublicHost, originOk, type SessionVia } from './auth-http.ts';
+import { authenticateRequest, handleApi, isPublicHost, originOk, type SessionVia, sameOrigin } from './auth-http.ts';
 import { LoginBackoff } from './login-backoff.ts';
 import { MAX_CLIENT_MESSAGE, type Pages } from './pages.ts';
 import type { PublicAccess, PublicAccessSource } from './public-url.ts';
@@ -35,8 +35,8 @@ export interface HttpOptions {
   log(line: string): void;
   /** Host header check (tests use their own). */
   hostOk?(host: string | undefined): boolean;
-  /** The address the host listens on (127.0.0.1 by default): on a loopback one the account is set up only over it. */
-  listen?: string;
+  /** In Docker: the computer's address the port is published on (auth-http.ts setupAllowed, clientAddress). */
+  publishedOn?: string;
   /** The page's public HTTPS address (public-url.ts), read per request; without it there is none. */
   publicAccess?: Pick<PublicAccessSource, 'current' | 'onChange'>;
 }
@@ -60,7 +60,7 @@ export function createHostServer(options: HttpOptions): http.Server {
   const api = {
     accounts,
     publicAccess: publicNow,
-    listen: options.listen ?? '127.0.0.1',
+    ...(options.publishedOn ? { publishedOn: options.publishedOn } : {}),
     backoff: new LoginBackoff(),
     log: options.log,
     signedOut: (sessionId: string) => {
@@ -90,6 +90,8 @@ export function createHostServer(options: HttpOptions): http.Server {
         return;
       }
       if (pathname === WORK_FILE_ROUTE) void serveWorkFile(req, res, signed.renew, options.workFiles);
+      else if (pathname === LINK_IMAGE_ROUTE)
+        void nameLinkImage(req, res, signed.renew, sameOrigin(req, publicNow()), options.linkImages);
       else void serveLinkImage(req, res, pathname, signed.renew, options.linkImages);
       return;
     }

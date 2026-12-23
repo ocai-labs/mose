@@ -6,6 +6,7 @@
 // refused. The account is set up only from this computer, and sign-ins from other machines back off after wrong
 // passwords (login-backoff.ts).
 import type http from 'node:http';
+import { isIP } from 'node:net';
 import type { TLSSocket } from 'node:tls';
 import {
   type AppSignIn,
@@ -81,13 +82,61 @@ export function sameOrigin(req: http.IncomingMessage, publicAccess?: PublicAcces
 
 /**
  * Whether this request may create the account: only from this computer, so a device on the network cannot claim a host
- * whose account was reset while LAN access is on. That is a local Host name and a loopback socket. A host started on
- * another address (`listen`; in Docker, where compose.yaml publishes the port on 127.0.0.1 only and the socket shows
- * Docker's bridge) checks the Host name alone.
+ * whose account was reset while LAN access is on. That is a local Host name (which any client can send) and a loopback
+ * socket, not one a proxy opened for someone else. In Docker the socket shows the bridge whoever connects, so there it
+ * is the port being published on this computer's 127.0.0.1 only (`publishedOn`) that says so.
  */
-export function setupAllowed(req: http.IncomingMessage, listen: string): boolean {
+export function setupAllowed(req: http.IncomingMessage, publishedOn?: string): boolean {
   if (!localHost(req.headers.host)) return false;
-  return !(listen === 'localhost' || isLoopback(listen)) || isLoopback(req.socket.remoteAddress);
+  if (!isLoopback(req.socket.remoteAddress) && !isLoopback(publishedOn)) return false;
+  return !forwarded(req) || isLoopback(forwardedFor(req));
+}
+
+/** Whether a proxy says it passes the request on for someone. */
+const forwarded = (req: http.IncomingMessage) =>
+  req.headers['x-forwarded-for'] !== undefined || /\bfor=/i.test(req.headers.forwarded ?? '');
+
+/** The client the nearest proxy names: the last X-Forwarded-For entry (it adds its own; earlier ones can be forged). */
+function forwardedFor(req: http.IncomingMessage): string | undefined {
+  const header = req.headers['x-forwarded-for'];
+  const last = peerAddress((Array.isArray(header) ? header.join(',') : header)?.split(',').at(-1)?.trim());
+  return last && isIP(last) ? last.toLowerCase() : undefined;
+}
+
+/** An IPv6 address as its /64 (one household or server has a whole one); an IPv4 address as it is. */
+function network(address: string): string {
+  if (isIP(address) !== 6) return address;
+  const [head = '', tail] = address.split('%')[0]!.split('::');
+  const groups = head ? head.split(':') : [];
+  if (tail !== undefined) {
+    const rest = tail ? tail.split(':') : [];
+    groups.push(...Array<string>(Math.max(0, 8 - groups.length - rest.length)).fill('0'), ...rest);
+  }
+  return `${groups
+    .slice(0, 4)
+    .map(group => Number.parseInt(group, 16).toString(16))
+    .join(':')}::/64`;
+}
+
+/**
+ * Whose sign-ins wait together (LoginBackoff): the other machine's address, the one a trusted proxy names included, so
+ * visitors of the public address do not hold each other up. undefined: this computer, which never waits; a request
+ * that came through a proxy here is not that. With the port published on the LAN (`publishedOn`), a device could pose
+ * as the proxy behind Docker's bridge, so what it names is not believed.
+ */
+export function clientAddress(
+  req: http.IncomingMessage,
+  publicAccess?: PublicAccess,
+  publishedOn?: string,
+): string | undefined {
+  const peer = peerAddress(req.socket.remoteAddress)?.toLowerCase();
+  if (peer === undefined) return 'unknown';
+  if (isLoopback(peer)) {
+    if (forwarded(req)) return network(forwardedFor(req) ?? 'proxy');
+    return isPublicHost(req.headers.host, publicAccess) ? 'proxy' : undefined;
+  }
+  const believed = publicAccess?.trustedProxies.has(peer) && (publishedOn === undefined || isLoopback(publishedOn));
+  return network((believed ? forwardedFor(req) : undefined) ?? peer);
 }
 
 export function parseCookies(header: string | undefined): Map<string, string> {
@@ -152,7 +201,7 @@ export function authenticateRequest(
   return { session, token: carried.token, via: carried.via, renew };
 }
 
-class HttpError extends Error {
+export class HttpError extends Error {
   readonly status: number;
   readonly headers: Record<string, string>;
   constructor(status: number, message: string, headers: Record<string, string> = {}) {
@@ -162,7 +211,7 @@ class HttpError extends Error {
   }
 }
 
-function readJson(req: http.IncomingMessage): Promise<unknown> {
+export function readJson(req: http.IncomingMessage): Promise<unknown> {
   return new Promise((resolve, reject) => {
     if (firstHeader(req.headers['content-type'])?.split(';')[0]?.trim() !== 'application/json') {
       reject(new HttpError(415, 'Send JSON.'));
@@ -218,8 +267,8 @@ async function credentials(req: http.IncomingMessage) {
 
 export interface AuthApi {
   accounts: Accounts;
-  /** The address the host listens on (setupAllowed). */
-  listen: string;
+  /** In Docker: the computer's address the port is published on (setupAllowed, clientAddress). */
+  publishedOn?: string;
   /** Sign-ins from other machines. */
   backoff: LoginBackoff;
   /** This session signed out: close its sockets. */
@@ -254,7 +303,7 @@ export async function handleApi(api: AuthApi, req: http.IncomingMessage, res: ht
       return;
     }
     if (pathname === '/api/auth/setup' && method === 'POST') {
-      if (!setupAllowed(req, api.listen))
+      if (!setupAllowed(req, api.publishedOn))
         throw new HttpError(403, 'Set up the account on the computer the host runs on.');
       const { username, password } = await credentials(req);
       if (!username) throw new HttpError(400, 'A username is needed.');
@@ -265,7 +314,7 @@ export async function handleApi(api: AuthApi, req: http.IncomingMessage, res: ht
       return;
     }
     if (pathname === '/api/auth/login' && method === 'POST') {
-      await login(api, req, res, secure);
+      await login(api, req, res, pub, secure);
       return;
     }
     if (pathname === '/api/auth/logout' && method === 'POST') {
@@ -299,9 +348,14 @@ export async function handleApi(api: AuthApi, req: http.IncomingMessage, res: ht
  * A sign-in; one from another machine waits its turn (LoginBackoff) before the password is checked. The page gets the
  * cookie, an app (client 'app') its token in the answer.
  */
-async function login(api: AuthApi, req: http.IncomingMessage, res: http.ServerResponse, secure: boolean) {
-  const remote = req.socket.remoteAddress;
-  const address = isLoopback(remote) ? undefined : (remote ?? 'unknown');
+async function login(
+  api: AuthApi,
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+  pub: PublicAccess | undefined,
+  secure: boolean,
+) {
+  const address = clientAddress(req, pub, api.publishedOn);
   const wait = address === undefined ? 0 : api.backoff.take(address);
   if (wait) throw new HttpError(429, 'Too many attempts. Try again later.', { 'retry-after': String(wait) });
   let result: 'wrong' | 'right' | 'none' = 'none';

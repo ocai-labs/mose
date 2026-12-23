@@ -136,7 +136,7 @@ export async function tokenRequest(
   backend: ChatGptBackend,
   form: Record<string, string>,
   fetcher: typeof fetch,
-  failure: ChatGptAuthErrorCode,
+  failure: ChatGptAuthErrorCode | ((status: number) => ChatGptAuthErrorCode),
 ): Promise<unknown> {
   let response: Response;
   try {
@@ -154,12 +154,13 @@ export async function tokenRequest(
   if (response.ok) return body;
   // The OAuth error code only (invalid_grant…): the description can quote the token.
   const error = textOf(objectOf(body)?.error);
-  throw new ChatGptAuthError(failure, `HTTP ${response.status}${error && /^[a-z_]+$/.test(error) ? ` ${error}` : ''}`);
+  const code = typeof failure === 'function' ? failure(response.status) : failure;
+  throw new ChatGptAuthError(code, `HTTP ${response.status}${error && /^[a-z_]+$/.test(error) ? ` ${error}` : ''}`);
 }
 
 /**
- * New tokens for `tokens` from its refresh token. A refusal (the refresh token was used up, revoked or expired) is
- * 'expired': the user signs in again. 'network' leaves the saved tokens as they are, to try again later.
+ * New tokens for `tokens` from its refresh token. A refusal (400 or 401: the refresh token was used up, revoked or
+ * expired) is 'expired': the user signs in again. 'network' (not reached, busy, or failing: 429, 5xx…) leaves the saved tokens as they are, to try again later.
  */
 export async function refreshTokens(
   backend: ChatGptBackend,
@@ -171,7 +172,7 @@ export async function refreshTokens(
     backend,
     { grant_type: 'refresh_token', refresh_token: tokens.refreshToken, client_id: backend.clientId },
     fetcher,
-    'expired',
+    status => (status === 400 || status === 401 ? 'expired' : 'network'),
   );
   return tokensFrom(answer, now(), tokens);
 }
